@@ -1,43 +1,2040 @@
-{% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
+{% stylesheet %}
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; }
 
-<h1>{{ collection.title }}</h1>
+body {
+  background: #000;
+  color: #fff;
+  font-family: "Estonia", serif;
+  cursor: none;
+  overflow-x: hidden;
+  overflow-y: auto !important;
+}
 
-<div class="collection-products">
-  {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
-        </div>
-      </div>
-    {% endfor %}
+/* outer page frame */
+.nora-page {
+  position: relative;
+  z-index: 2;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #000;
+}
 
-    {{ paginate | default_pagination }}
-  {% endpaginate %}
+/* ── PAGE ENTRANCE ────────────────────────────────────── */
+
+
+
+/* black cover that slides off elements top-to-bottom */
+.nora-cover {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  z-index: 10;
+  pointer-events: none;
+  transform-origin: top;
+}
+
+
+
+* { cursor: none !important; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+
+#shopify-section-group-header-group,
+#shopify-section-group-footer-group,
+header, footer {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* ── VIDEO BANNER ─────────────────────────────────────── */
+
+.nora-banner-wrap {
+  padding: 64px 240px 0;
+}
+
+.nora-banner {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  background: #000;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.18);
+  border-radius: 12px 12px 0 0;
+}
+
+/* raw video — full bleed, no effects */
+.nora-video-src {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* title canvas — same pipeline as home, bottom-left */
+#shopTitleCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.82;
+}
+
+/* ── NAV ──────────────────────────────────────────────── */
+
+.nora-nav {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  outline: none !important;
+  margin: 0 240px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 56px;
+  background: #000;
+  position: relative;
+}
+
+.nora-nav::before {
+  display: none !important;
+  content: none !important;
+}
+
+.nora-nav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 20px;
+  background-image: var(--arabesque-url);
+  background-repeat: repeat-x;
+  background-size: auto 600px;
+  background-position: 0 -580px;
+  filter: invert(1);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 1;
+}
+
+
+.nora-nav a {
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: #fff;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  transition: opacity 0.12s ease;
+  white-space: nowrap;
+}
+
+.nora-nav a:hover,
+.nora-nav a.active { opacity: 1; }
+
+.nora-nav__audio {
+  margin-left: auto;
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: #fff;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.12s ease;
+}
+
+.nora-nav__audio:hover { opacity: 1; }
+
+/* ── SHELF LAYOUT ─────────────────────────────────────── */
+
+.nora-shelf {
+  display: flex;
+  gap: 0;
+  padding: 40px 240px 80px;
+  align-items: flex-start;
+}
+
+.nora-shelf__left {
+  flex: 0 0 65%;
+  min-width: 0;
+}
+
+.nora-shelf__right {
+  flex: 1;
+  min-width: 0;
+  padding-left: 40px;
+  min-height: 400px;
+}
+
+/* ── HANDWRITING REVEAL ───────────────────────────────── */
+
+.nora-hw-name,
+.nora-hw-price {
+  font-family: "Estonia", serif;
+  fill: transparent;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 5000;
+  stroke-dashoffset: 5000;
+}
+
+.nora-hw-name {
+  font-size: 72px;
+  stroke: rgba(255,255,255,1);
+  stroke-width: 0.65;
+}
+
+.nora-hw-price {
+  font-size: 52px;
+  stroke: rgba(255,255,255,1);
+  stroke-width: 0.55;
+}
+
+@keyframes nora-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.nora-shelf__label {
+  font-family: "Estonia", serif;
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: #fff;
+  opacity: 0.65;
+  margin-bottom: 20px;
+}
+
+.nora-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 64px 32px;
+  padding: 0;
+}
+
+@media (max-width: 700px) {
+  .nora-shelf { flex-direction: column; padding: 24px 20px 60px; }
+  .nora-shelf__right { border-left: none; border-top: 1px solid rgba(255,255,255,0.1); padding-left: 0; padding-top: 32px; margin-top: 32px; }
+  .nora-grid { grid-template-columns: 1fr; }
+}
+
+/* ── ARCHIVES HEADER ──────────────────────────────────── */
+
+.nora-recent {
+  padding: 0 16px;
+  margin-bottom: -60px;
+  display: flex;
+  justify-content: center;
+}
+
+.nora-recent__title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.nora-recent__title-svg {
+  width: 110%;
+  overflow: visible;
+  opacity: 1;
+  filter: brightness(0.65) blur(0.6px);
+}
+
+.nora-recent__title-text {
+  font-family: "Estonia", serif;
+  font-size: 108px;
+  fill: transparent;
+  stroke: rgba(255,255,255,1);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nora-recent__title-arrow {
+  height: 214px;
+  display: block;
+  filter: invert(1) brightness(0.65) blur(0.6px);
+  opacity: 1;
+  pointer-events: none;
+  transform: rotate(90deg);
+  margin-top: -82px;
+}
+
+/* ── PRODUCT ITEM ─────────────────────────────────────── */
+
+.nora-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 4px 2px;
+  width: 100%;
+  overflow: visible;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+
+
+.nora-item__top {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.nora-item__img {
+  flex: 0 0 55%;
+  width: 55%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  display: block;
+  opacity: 0.65;
+}
+
+.nora-item__no-img {
+  flex: 0 0 55%;
+  width: 55%;
+  height: 130px;
+  background: #0d0d0d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  font-size: 28px;
+  opacity: 0.05;
+}
+
+.nora-item__info {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+  overflow: hidden;
+}
+
+.nora-item__name {
+  font-family: "Estonia", serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  opacity: 0.65;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-text-stroke: 1.0px currentColor;
+}
+
+.nora-item__price {
+  font-family: "Estonia", serif;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  opacity: 0.65;
+  margin-top: 4px;
+  -webkit-text-stroke: 1.0px currentColor;
+}
+
+.nora-item__new {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  pointer-events: none;
+}
+
+@keyframes nora-flash {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes nora-img-reveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0%   0); }
+}
+
+.nora-item__pu-new,
+.nora-item__pu-zasshi {
+  display: block;
+  width: 48px;
+  margin-top: 10px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* pu flash is JS-driven for unison with right panel */
+
+.nora-item__new {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 52px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.nora-item__link-wrap {
+  display: block;
+  position: relative;
+  margin-top: -8px;
+  height: 44px;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  transition: none;
+  text-decoration: none;
+  color: #fff;
+  overflow: visible;
+}
+
+.nora-item__link-wrap:hover {
+  animation: nora-link-flash 0.5s step-end infinite;
+}
+
+.nora-item__link-text {
+  position: absolute;
+  top: 50%;
+  left: 44%;
+  transform: translate(-50%, -65%);
+  z-index: 1;
+  font-family: "Estonia", serif;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  -webkit-text-stroke: 1.0px currentColor;
+}
+
+.nora-item__link-arrow {
+  position: absolute;
+  top: 50%;
+  left: 44%;
+  height: 130px;
+  width: auto;
+  transform: translate(-50%, -50%) rotate(90deg);
+  filter: invert(1);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 36%, transparent 64%, black 70%);
+  mask-image: linear-gradient(to bottom, black 30%, transparent 36%, transparent 64%, black 70%);
+}
+
+.nora-side__close {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  background: #000;
+  border: 2px solid rgba(255,255,255,0.18);
+  border-radius: 12px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+#nora-panel-close-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  filter: blur(0.6px);
+}
+
+@keyframes nora-link-flash {
+  0%, 49% { opacity: 0.65; }
+  50%, 100% { opacity: 0; }
+}
+
+.nora-item__sold {
+  font-family: "Estonia", serif;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  opacity: 0.18;
+  margin-top: 4px;
+}
+
+.nora-sold-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding: 32px 0 0;
+  margin-bottom: -60px;
+}
+
+/* ── RIGHT PANEL ──────────────────────────────────────── */
+
+.nora-side__panel {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+}
+
+.nora-side__panel.visible {
+  display: flex;
+}
+
+.nora-side__store {
+  width: 100%;
+  aspect-ratio: 1174 / 486;
+  display: block;
+  opacity: 1;
+  filter: brightness(0.55) blur(0.6px);
+}
+
+.nora-side__badge {
+  width: 100%;
+  aspect-ratio: 130 / 15;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+  opacity: 1;
+  filter: brightness(0.55) blur(0.6px);
+}
+
+.nora-side__mid {
+  padding: 14px 14px 0;
+}
+
+.nora-side__price-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.nora-side__price-text {
+  font-family: "Estonia", serif;
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  color: #fff;
+  opacity: 0.65;
+  filter: blur(0.6px);
+}
+
+.nora-side__pu-gif {
+  width: 44px;
+  display: block;
+  pointer-events: none;
+}
+
+.nora-side__hw {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.nora-side__hover {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: none;
+  opacity: 0.65;
+}
+
+.nora-side__hover.visible {
+  display: block;
+}
+
+.nora-cart-remove {
+  display: block;
+  margin-top: 0;
+  width: 100%;
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  text-decoration: none;
+  text-transform: lowercase;
+  text-align: center;
+}
+.nora-cart-remove:hover { animation: nora-link-flash 0.5s step-end infinite; }
+
+.nora-cart-empty {
+  grid-column: 1 / -1;
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.1em;
+  color: #fff;
+  opacity: 0.18;
+  filter: blur(0.6px);
+  text-align: center;
+  padding: 60px 0;
+}
+
+.nora-side__buy {
+  display: none;
+  margin-top: 10px;
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.1em;
+  color: #fff;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  text-decoration: none;
+  text-align: left;
+}
+.nora-side__buy.visible { display: block; }
+.nora-side__buy:hover { opacity: 1; }
+
+.nora-side__see-more {
+  display: none;
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.1em;
+  color: #fff;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  text-decoration: none;
+  text-align: left;
+}
+.nora-side__see-more.visible { display: block; }
+
+
+
+/* ── PAGINATION ───────────────────────────────────────── */
+
+.nora-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 40px 0;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.nora-pagination a,
+.nora-pagination span {
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  color: #fff;
+  opacity: 0.18;
+  transition: opacity 0.1s;
+}
+.nora-pagination a:hover { opacity: 0.65; }
+.nora-pagination .current { opacity: 0.32; }
+
+/* ── GLOBAL BLUR — matches home page feel (excludes product images) ── */
+
+.nora-video-src,
+#shopTitleCanvas,
+.nora-item__new,
+.nora-item__name,
+.nora-item__price,
+.nora-item__sold,
+.nora-item__pu-new,
+.nora-item__pu-zasshi,
+.nora-item__no-img,
+.nora-side__hw,
+.nora-shelf__label,
+.nora-pagination a,
+.nora-pagination span {
+  filter: blur(0.6px);
+}
+
+/* item box expand on link click — border-only, same 3-step flash as rose box */
+@keyframes nora-item-expand {
+  0%   { transform: scale(1); }
+  34%  { transform: scale(3); }
+  67%  { transform: scale(7); }
+  100% { transform: scale(18); }
+}
+
+
+.nora-grid,
+.nora-shelf__left { overflow: visible; }
+
+/* phantom — home scene, clipped in sync with stutter cover */
+#phantomCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99996;
+  pointer-events: none;
+  opacity: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+{% endstylesheet %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Estonia&display=swap" rel="stylesheet">
+
+<!-- cover: injected immediately so page doesn't flash before animation fires -->
+<script>
+(function () {
+  var cover = document.createElement('div');
+  cover.id = 'nora-entry-cover';
+  cover.style.cssText = 'position:fixed;top:0;left:0;right:0;height:100vh;background:#000;z-index:99997;pointer-events:none;';
+  document.body.appendChild(cover);
+})();
+</script>
+
+<!-- phantom: home scene canvas, only activated on from-home transition -->
+<canvas id="phantomCanvas"></canvas>
+
+
+<!-- backdrop video: same as home page, sits behind all content -->
+<div class="nora-backdrop" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="{{ 'backdrop_trimmed.mp4' | asset_url }}" type="video/mp4">
+  </video>
 </div>
 
-{% stylesheet %}
-  .collection-products {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+<div class="nora-page">
+
+<style>
+  .nora-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
   }
-{% endstylesheet %}
+  .nora-backdrop video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(1.3) contrast(1.08) saturate(1.15);
+  }
+  .nora-page { background: transparent !important; position: relative; z-index: 1; }
+  body { background: #000 !important; }
+  .nora-item__img { opacity: 1 !important; }
+  :root { --arabesque-url: url('{{ 'arabesque.jpg' | asset_url }}'); }
+  .nora-banner-wrap { padding-bottom: 0 !important; }
+  /* banner = top half: thin white line on all sides, subtle divider at bottom seam */
+  .nora-banner { border-top: 1px solid rgba(255,255,255,0.18) !important; border-left: 1px solid rgba(255,255,255,0.18) !important; border-right: 1px solid rgba(255,255,255,0.18) !important; border-bottom: 1px solid rgba(255,255,255,0.10) !important; border-radius: 12px 12px 0 0 !important; box-shadow: none !important; }
+  .nora-nav { margin-top: 0 !important; margin-left: 240px !important; margin-right: 240px !important; padding-left: 40px !important; padding-right: 40px !important; height: 40px !important; }
+  /* nav = bottom half: single subtle filter layer, no compounding brightness/sat */
+  .nora-nav { position: relative !important; overflow: hidden !important; border-radius: 0 0 12px 12px !important; border-top: none !important; border-left: 1px solid rgba(255,255,255,0.18) !important; border-right: 1px solid rgba(255,255,255,0.18) !important; border-bottom: 1px solid rgba(255,255,255,0.18) !important; background: rgba(255,255,255,0.025) !important; -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; box-shadow: none !important; }
+  .nora-nav a, .nora-nav__audio { -webkit-text-stroke: 1.0px currentColor; }
+  .nora-nav::before, .nora-nav::after { display: none !important; content: none !important; }
+  .nora-nav a:hover, .nora-nav__audio:hover { opacity: 0.65; animation: none !important; transition: none !important; }
+  .nora-side__panel.visible {
+    gap: 0 !important;
+    border: none !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  .nora-side__store {
+    border-radius: 24px 24px 0 0 !important;
+  }
+  /* shelf: invisible spacer, no overflow clip */
+  .nora-shelf__right { overflow: visible !important; }
+  /* inner: fixed, left/width set by JS on load, top set by JS on each panel open */
+  .nora-shelf { align-items: stretch !important; }
+  .nora-side__inner {
+    position: sticky;
+    top: 20px;
+    margin-top: 130px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  /* hover image: natural aspect ratio, capped so popup fits on screen */
+  .nora-side__hover.visible {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 45vh !important;
+    object-fit: cover !important;
+  }
+  /* glass on the inner when panel is open */
+  .nora-shelf__right.nora-panel-open .nora-side__inner {
+    -webkit-backdrop-filter: blur(14px) brightness(1.14) saturate(1.2);
+    backdrop-filter: blur(14px) brightness(1.14) saturate(1.2);
+    border-radius: 24px;
+  }
+  .nora-item::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.025);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.10),
+      inset 1px 0 0 rgba(255,255,255,0.04),
+      inset -1px 0 0 rgba(255,255,255,0.04),
+      inset 0 -1px 0 rgba(255,255,255,0.02);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .nora-side__hover.nora-hover-loading {
+    -webkit-backdrop-filter: blur(16px) brightness(1.2) saturate(1.3) contrast(0.95) !important;
+    backdrop-filter: blur(16px) brightness(1.2) saturate(1.3) contrast(0.95) !important;
+    box-shadow:
+      inset 14px 14px 50px -10px rgba(255,255,255,0.2),
+      inset -4px -4px 20px -5px rgba(255,255,255,0.05) !important;
+  }
+  .nora-hw-name { stroke-width: 0.9 !important; }
+  .nora-side__mid { display: flex !important; flex-direction: column !important; gap: 16px !important; padding: 28px 14px 14px !important; }
+  .nora-side__price-row { margin-bottom: 0 !important; }
+  .nora-side__buy { margin-top: 0 !important; }
+  .nora-side__see-more { margin-top: 0 !important; }
+  /* bubble glass on store-wrap, badge-wrap, pu-wrap */
+  .nora-side__badge-wrap { position: relative; width: 100%; }
+  .nora-side__pu-wrap { position: relative; display: inline-block; }
+  .nora-side__store-wrap::after,
+  .nora-side__badge-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.025);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 1px 0 0 rgba(255,255,255,0.05),
+      inset -1px 0 0 rgba(255,255,255,0.05),
+      inset 0 -1px 0 rgba(255,255,255,0.03);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .nora-side__store-wrap::after {
+    border-radius: 24px 24px 0 0;
+  }
+  /* mini glass bubble — shrinks to content by default */
+  .nora-panel-bubble {
+    position: relative;
+    align-self: flex-start;
+    padding: 5px 12px;
+  }
+  .nora-side__name-text {
+    font-family: "Estonia", serif;
+    font-size: 28px;
+    letter-spacing: 0.08em;
+    color: #fff;
+    opacity: 0.65;
+    filter: blur(0.6px);
+    -webkit-text-stroke: 1.0px currentColor;
+  }
+  .nora-side__price-text,
+  .nora-side__buy,
+  .nora-side__see-more,
+  #nora-checkout-btn,
+  #nora-keep-shopping,
+  .nora-cart-remove {
+    -webkit-text-stroke: 1.0px currentColor;
+  }
+  .nora-panel-bubble::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.025);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 1px 0 0 rgba(255,255,255,0.05),
+      inset -1px 0 0 rgba(255,255,255,0.05),
+      inset 0 -1px 0 rgba(255,255,255,0.03);
+    pointer-events: none;
+    z-index: 5;
+  }
+  /* buy / see-more: shrink-wrap + glass directly (no empty wrapper gap when hidden) */
+  .nora-side__buy.visible, .nora-side__see-more.visible {
+    position: relative;
+    display: inline-block !important;
+    align-self: flex-start;
+    padding: 5px 14px !important;
+  }
+  .nora-side__buy.visible::after, .nora-side__see-more.visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.025);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 1px 0 0 rgba(255,255,255,0.05),
+      inset -1px 0 0 rgba(255,255,255,0.05),
+      inset 0 -1px 0 rgba(255,255,255,0.03);
+    pointer-events: none;
+    z-index: 5;
+  }
+  /* buy + see-more side by side */
+  .nora-side__actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  /* cart panel glass — constrained to content height */
+  #nora-cart-panel {
+    position: relative;
+    width: 100%;
+    background: rgba(255,255,255,0.025) !important;
+    border-radius: 16px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 1px 0 0 rgba(255,255,255,0.05),
+      inset -1px 0 0 rgba(255,255,255,0.05),
+      inset 0 -1px 0 rgba(255,255,255,0.03);
+  }
+</style>
+
+<!-- ── VIDEO BANNER ───────────────────────────────────── -->
+<div class="nora-banner-wrap">
+<div class="nora-banner">
+  <video class="nora-video-src" autoplay muted loop playsinline preload="auto">
+    <source src="{{ 'absol_trimmed.mp4' | asset_url }}" type="video/mp4">
+  </video>
+  <canvas id="shopTitleCanvas"></canvas>
+</div>
+
+</div>
+
+<!-- ── NAV ────────────────────────────────────────────── -->
+<audio id="bgm" src="{{ 'apocalypse.mp3' | asset_url }}" preload="auto" loop playsinline></audio>
+
+<nav class="nora-nav">
+  <a href="/">home</a>
+  <a href="https://www.instagram.com/noranekoarchive/" target="_blank" rel="noopener">instagram</a>
+  <a href="https://duality-terrarium.live" target="_blank" rel="noopener">duality-terrarium.live</a>
+  <a href="#" id="nora-cart-toggle">cart (<span id="nora-cart-count">0</span>)</a>
+  <div class="nora-nav__audio" role="button" tabindex="0" aria-label="Toggle sound">sound: <span id="audioState">off</span></div>
+</nav>
+
+<!-- ── PRODUCTS ───────────────────────────────────────── -->
+<div class="nora-shelf">
+
+  <!-- left: product grid -->
+  <div class="nora-shelf__left">
+
+    <!-- archives header -->
+    <div class="nora-recent">
+      <div class="nora-recent__title-wrap">
+        <svg class="nora-recent__title-svg" viewBox="0 0 580 108" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+          <text class="nora-recent__title-text" x="290" y="90" text-anchor="middle">archives</text>
+        </svg>
+        <img class="nora-recent__title-arrow" src="{{ 'arrow.png' | asset_url }}" alt="">
+      </div>
+    </div>
+
+    {% paginate collection.products by 20 %}
+
+      <div class="nora-grid">
+        {% for product in collection.products %}
+          {% unless product.available %}{% continue %}{% endunless %}
+          {%- assign global_index = paginate.current_offset | plus: forloop.index -%}
+          <div class="nora-item"
+            {% if product.featured_image %}data-img="{{ product.featured_image | image_url: width: 800 }}"{% endif %}
+            data-name="{{ product.title | downcase | escape }}"
+            data-price="{{ product.price | money }}"
+            data-pu="{% if global_index <= 3 %}{{ 'pu-new.gif' | asset_url }}{% else %}{{ 'pu-zasshi.gif' | asset_url }}{% endif %}"
+            data-badge="{% if global_index <= 3 %}{{ 'new-item.gif' | asset_url }}{% else %}{{ 'tokushu.gif' | asset_url }}{% endif %}"
+            data-url="{{ product.url }}"
+            data-variant="{{ product.first_available_variant.id | default: product.variants.first.id }}">
+            <div class="nora-item__top">
+              {% if product.featured_image %}
+                <img
+                  class="nora-item__img"
+                  src="{{ product.featured_image | image_url: width: 400 }}"
+                  alt="{{ product.featured_image.alt | escape }}"
+                  loading="{% if forloop.index <= 4 %}eager{% else %}lazy{% endif %}"
+                >
+              {% else %}
+                <div class="nora-item__no-img">猫</div>
+              {% endif %}
+              <div class="nora-item__info">
+                <p class="nora-item__name">{{ product.title | downcase }}</p>
+                <p class="nora-item__price">{{ product.price | money }}</p>
+              </div>
+            </div>
+            <a href="{{ product.url }}" class="nora-item__link-wrap">
+              <span class="nora-item__link-text">link</span>
+              <img class="nora-item__link-arrow" src="{{ 'arrow.png' | asset_url }}" alt="">
+            </a>
+          </div>
+        {% endfor %}
+
+        {% assign has_sold_out = false %}
+        {% for product in collection.products %}
+          {% if product.available %}{% continue %}{% endif %}
+          {% assign has_sold_out = true %}
+          {% break %}
+        {% endfor %}
+
+        {% if has_sold_out %}
+          <div class="nora-sold-divider">
+            <div class="nora-recent__title-wrap">
+              <svg class="nora-recent__title-svg" viewBox="0 0 580 108" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+                <text class="nora-recent__title-text" x="290" y="90" text-anchor="middle">sold out</text>
+              </svg>
+              <img class="nora-recent__title-arrow" src="{{ 'arrow.png' | asset_url }}" alt="">
+            </div>
+          </div>
+          {% for product in collection.products %}
+            {% if product.available %}{% continue %}{% endif %}
+            {%- assign global_index = paginate.current_offset | plus: forloop.index -%}
+            <div class="nora-item"
+              {% if product.featured_image %}data-img="{{ product.featured_image | image_url: width: 800 }}"{% endif %}
+              data-name="{{ product.title | downcase | escape }}"
+              data-price="{{ product.price | money }}"
+              data-pu="{{ 'pu-zasshi.gif' | asset_url }}"
+              data-badge="{{ 'tokushu.gif' | asset_url }}"
+              data-url="{{ product.url }}"
+              data-variant="{{ product.variants.first.id }}"
+              data-sold="true">
+              <div class="nora-item__top">
+                {% if product.featured_image %}
+                  <img
+                    class="nora-item__img"
+                    src="{{ product.featured_image | image_url: width: 400 }}"
+                    alt="{{ product.featured_image.alt | escape }}"
+                    loading="lazy"
+                  >
+                {% else %}
+                  <div class="nora-item__no-img">猫</div>
+                {% endif %}
+                <div class="nora-item__info">
+                  <p class="nora-item__name">{{ product.title | downcase }}</p>
+                  <p class="nora-item__price">{{ product.price | money }}</p>
+                </div>
+              </div>
+              <a href="{{ product.url }}" class="nora-item__link-wrap">
+              <span class="nora-item__link-text">link</span>
+              <img class="nora-item__link-arrow" src="{{ 'arrow.png' | asset_url }}" alt="">
+            </a>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      {% if paginate.pages > 1 %}
+        <div class="nora-pagination">
+          {% if paginate.previous %}<a href="{{ paginate.previous.url }}">← prev</a>{% endif %}
+          {% for part in paginate.parts %}
+            {% if part.is_link %}<a href="{{ part.url }}">{{ part.title }}</a>
+            {% else %}<span class="current">{{ part.title }}</span>{% endif %}
+          {% endfor %}
+          {% if paginate.next %}<a href="{{ paginate.next.url }}">next →</a>{% endif %}
+        </div>
+      {% endif %}
+
+    {% endpaginate %}
+
+    <!-- cart header: mirrors archives header, shown in cart mode -->
+    <div id="nora-cart-header" style="display:none; padding:0 16px; margin-bottom:32px; justify-content:center;">
+      <img src="{{ 'cart.jpg' | asset_url }}" alt="cart" style="width:100%;opacity:0.88;filter:grayscale(100%);">
+    </div>
+
+    <!-- cart grid: hidden by default, shown in cart mode -->
+    <div id="nora-cart-grid" class="nora-grid" style="display:none;"></div>
+
+  </div>
+
+  <!-- right: hover panel — shelf stays in flow as invisible spacer, inner is fixed -->
+  <div class="nora-shelf__right">
+  <div class="nora-side__inner">
+    <div class="nora-side__panel">
+      <div class="nora-side__store-wrap" style="position:relative;width:100%;">
+        <button class="nora-side__close" id="nora-panel-close"><span id="nora-panel-close-x"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="1" y1="1" x2="8" y2="8" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="1" x2="1" y2="8" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"/></svg></span></button>
+        <img class="nora-side__store" src="{{ 'store.jpg' | asset_url }}" alt="store">
+      </div>
+      <div class="nora-side__badge-wrap">
+        <img class="nora-side__badge" src="" alt="">
+      </div>
+      <div class="nora-side__mid">
+        <div class="nora-panel-bubble">
+          <span class="nora-side__name-text"></span>
+        </div>
+        <div class="nora-side__price-row">
+          <div class="nora-panel-bubble">
+            <span class="nora-side__price-text"></span>
+          </div>
+          <div class="nora-side__pu-wrap"><img class="nora-side__pu-gif" src="" alt=""></div>
+        </div>
+        <div class="nora-side__actions">
+          <a class="nora-side__buy" href="#" target="_blank">add to cart</a>
+          <a class="nora-side__see-more" href="#" target="_blank">see more</a>
+        </div>
+      </div>
+    </div>
+    <img class="nora-side__hover" src="" alt="">
+
+    <!-- cart summary panel -->
+    <div id="nora-cart-panel" style="display:none; flex-direction:column; padding:14px; gap:12px;">
+      <span class="nora-side__price-text">total: <span id="nora-cart-total"></span></span>
+      <a href="/checkout" id="nora-checkout-btn" style="display:inline-block;font-family:'Estonia',serif;font-size:28px;letter-spacing:0.1em;color:#fff;opacity:0.65;filter:blur(0.6px);text-decoration:none;">checkout</a>
+      <a href="#" id="nora-keep-shopping" style="display:inline-block;font-family:'Estonia',serif;font-size:28px;letter-spacing:0.1em;color:#fff;opacity:0.65;filter:blur(0.6px);text-decoration:none;">keep shopping</a>
+    </div>
+  </div><!-- /.nora-side__inner -->
+  </div><!-- /.nora-shelf__right -->
+
+</div><!-- /.nora-shelf -->
+
+</div><!-- /.nora-page -->
+
+<!-- cart toggle -->
+<script>
+(function () {
+  var cartMode    = false;
+  var shopGrid    = document.querySelector('.nora-grid');
+  var cartGrid    = document.getElementById('nora-cart-grid');
+  var shopRecent  = document.querySelector('.nora-recent');
+  var cartHeader  = document.getElementById('nora-cart-header');
+  var cartToggle = document.getElementById('nora-cart-toggle');
+  var cartCount  = document.getElementById('nora-cart-count');
+  var cartPanel  = document.getElementById('nora-cart-panel');
+  var cartTotal  = document.getElementById('nora-cart-total');
+  var sidePanel  = document.querySelector('.nora-side__panel');
+  var sideHover  = document.querySelector('.nora-side__hover');
+  var rightShelf = document.querySelector('.nora-shelf__right');
+  if (!cartToggle) return;
+
+  function money(cents) {
+    return '$' + (cents / 100).toFixed(2);
+  }
+
+  /* flash out = ends invisible, flash in = ends visible */
+  function flashOut(els, cb) {
+    var steps = [1, 0, 1, 0], i = 0;
+    var t = setInterval(function () {
+      els.forEach(function (el) { if (el) el.style.opacity = steps[i]; });
+      i++;
+      if (i >= steps.length) { clearInterval(t); cb(); }
+    }, 120);
+  }
+
+  function flashIn(els, cb) {
+    var steps = [0, 1, 0, 1], i = 0;
+    var t = setInterval(function () {
+      els.forEach(function (el) { if (el) el.style.opacity = steps[i]; });
+      i++;
+      if (i >= steps.length) { clearInterval(t); if (cb) cb(); }
+    }, 120);
+  }
+
+  function flashInDiv(div, cb) {
+    var on = false, flashes = 0;
+    var t = setInterval(function () {
+      on = !on; div.style.opacity = on ? '0.65' : '0'; flashes++;
+      if (flashes >= 4) { clearInterval(t); div.style.opacity = ''; if (cb) cb(); }
+    }, 80);
+  }
+
+  function renderItems(items) {
+    cartGrid.innerHTML = '';
+    if (!items.length) {
+      cartGrid.innerHTML = '<div class="nora-cart-empty">nothing here yet</div>';
+      return;
+    }
+
+    /* build all divs first (hidden), then flash in sequentially */
+    var divs = [];
+    items.forEach(function (item) {
+      var div = document.createElement('div');
+      div.className = 'nora-item';
+      div.style.opacity = '0';
+      var imgSrc = item.image ? item.image.split('?')[0] + '?width=400' : '';
+      div.innerHTML =
+        '<div class="nora-item__top">' +
+          (imgSrc ? '<img class="nora-item__img" src="' + imgSrc + '" alt="">' : '<div class="nora-item__no-img">猫</div>') +
+          '<div class="nora-item__info">' +
+            '<p class="nora-item__name">' + item.product_title.toLowerCase() + '</p>' +
+            '<p class="nora-item__price">' + money(item.price) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<a href="#" class="nora-cart-remove">remove</a>';
+      div.querySelector('.nora-cart-remove').addEventListener('click', function (e) {
+        e.preventDefault();
+        var removeEl = e.currentTarget;
+        removeEl.textContent = '...';
+        fetch('/cart/change.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: item.key, quantity: 0 })
+        })
+        .then(function(r){ return r.json(); })
+        .then(function(cart){
+          if (window.noraInCart) delete window.noraInCart[String(item.variant_id)];
+          cartCount.textContent = cart.item_count;
+          cartTotal.textContent = money(cart.total_price);
+          renderItems(cart.items);
+        })
+        .catch(function(err){ console.error('remove failed', err); removeEl.textContent = 'remove'; });
+      });
+      cartGrid.appendChild(div);
+      divs.push(div);
+    });
+
+    /* sequential flash-in: wait for each to finish before starting the next */
+    (function next(i) {
+      if (i >= divs.length) return;
+      flashInDiv(divs[i], function () { next(i + 1); });
+    })(0);
+  }
+
+  function enterCart() {
+    /* load cart first, then do the transition */
+    fetch('/cart.js').then(function(r){ return r.json(); }).then(function(cart){
+      cartCount.textContent = cart.item_count;
+      cartTotal.textContent = money(cart.total_price);
+      renderItems(cart.items);
+
+      flashOut([shopGrid, shopRecent], function () {
+        shopGrid.style.display   = 'none';
+        shopRecent.style.display = 'none';
+        if (sidePanel) sidePanel.classList.remove('visible');
+        if (sideHover) sideHover.classList.remove('visible');
+        if (rightShelf) rightShelf.classList.remove('nora-panel-open');
+        cartGrid.style.display   = 'grid';
+        cartPanel.style.display  = 'flex';
+        if (cartHeader) cartHeader.style.display = 'flex';
+        flashIn([cartGrid, cartPanel], function () {
+          cartMode = true;
+          cartToggle.textContent = 'archives';
+          /* panel is fixed — no marginTop needed */
+        });
+      });
+    });
+  }
+
+  function exitCart() {
+    flashOut([cartGrid, cartPanel], function () {
+      cartGrid.style.display   = 'none';
+      cartPanel.style.display  = 'none';
+      if (cartHeader) cartHeader.style.display = 'none';
+      shopGrid.style.display   = '';
+      shopRecent.style.display = '';
+      flashIn([shopGrid, shopRecent], function () {
+        cartMode = false;
+        var prevCount = cartCount ? cartCount.textContent : '0';
+        cartToggle.innerHTML = 'cart (<span id="nora-cart-count">' + prevCount + '</span>)';
+        cartCount = document.getElementById('nora-cart-count');
+        /* panel is fixed — no realign needed */
+      });
+    });
+  }
+
+  cartToggle.addEventListener('click', function (e) {
+    e.preventDefault();
+    cartMode ? exitCart() : enterCart();
+  });
+
+  /* initial count */
+  fetch('/cart.js').then(function(r){ return r.json(); }).then(function(c){
+    cartCount.textContent = c.item_count;
+  });
+
+  /* checkout flicker */
+  var checkoutBtn = document.getElementById('nora-checkout-btn');
+  if (checkoutBtn) {
+    var ckTimer = null, ckOn = true;
+    checkoutBtn.addEventListener('mouseenter', function () {
+      ckOn = true; checkoutBtn.style.opacity = '0.65';
+      ckTimer = setInterval(function () { ckOn = !ckOn; checkoutBtn.style.opacity = ckOn ? '0.65' : '0'; }, 300);
+    });
+    checkoutBtn.addEventListener('mouseleave', function () {
+      clearInterval(ckTimer); ckTimer = null; checkoutBtn.style.opacity = '0.65';
+    });
+  }
+
+  /* keep shopping — triggers exitCart, flickers on hover */
+  var keepBtn = document.getElementById('nora-keep-shopping');
+  if (keepBtn) {
+    var ksTimer = null, ksOn = true;
+    keepBtn.addEventListener('mouseenter', function () {
+      ksOn = true; keepBtn.style.opacity = '0.65';
+      ksTimer = setInterval(function () { ksOn = !ksOn; keepBtn.style.opacity = ksOn ? '0.65' : '0'; }, 300);
+    });
+    keepBtn.addEventListener('mouseleave', function () {
+      clearInterval(ksTimer); ksTimer = null; keepBtn.style.opacity = '0.65';
+    });
+    keepBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      exitCart();
+    });
+  }
+})();
+</script>
+
+<!-- audio: continues from home page via localStorage -->
+<script>
+(function () {
+  var KEY    = 'bgm-state-v1';
+  var bgm    = document.getElementById('bgm');
+  var btn    = document.querySelector('.nora-nav__audio');
+  var label  = document.getElementById('audioState');
+
+  bgm.loop   = true;
+  bgm.volume = 0.7;
+
+  /* restore position + muted state from home page */
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) {}
+
+  if (typeof saved.muted === 'boolean') {
+    bgm.muted = saved.muted;
+  } else {
+    bgm.muted = true;
+  }
+
+  if (typeof saved.time === 'number' && isFinite(saved.time)) {
+    var setTime = function () { try { bgm.currentTime = saved.time; } catch (_) {} };
+    if (bgm.readyState >= 1) setTime();
+    else bgm.addEventListener('loadedmetadata', setTime, { once: true });
+  }
+
+  function update() { label.textContent = bgm.muted ? 'off' : 'on'; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ time: bgm.currentTime || 0, muted: bgm.muted })); } catch (_) {}
+  }
+
+  update();
+  bgm.play().catch(function () {});
+  save();
+
+  function turnOn() { bgm.muted = false; bgm.play().catch(function(){}); update(); save(); }
+  function turnOff() { bgm.muted = true; update(); save(); }
+  function toggle() { bgm.muted ? turnOn() : turnOff(); }
+
+  btn.addEventListener('click', toggle);
+  btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') toggle(); });
+  bgm.addEventListener('timeupdate', save);
+  window.addEventListener('pagehide', save);
+  window.addEventListener('beforeunload', save);
+
+  /* save explicitly on any nav link click — beforeunload is unreliable on fast navigations */
+  document.querySelectorAll('.nora-nav a').forEach(function (a) {
+    a.addEventListener('click', save);
+  });
+
+  /* nav flicker — stays at 0.65, just beeps on/off, no opacity bump */
+  function addNavFlicker(el) {
+    var t = null, on = true;
+    el.addEventListener('mouseenter', function () {
+      on = true; el.style.opacity = '0.65';
+      t = setInterval(function () { on = !on; el.style.opacity = on ? '0.65' : '0'; }, 300);
+    });
+    el.addEventListener('mouseleave', function () {
+      clearInterval(t); t = null; el.style.opacity = '0.65';
+    });
+  }
+  document.querySelectorAll('.nora-nav a, .nora-nav__audio').forEach(addNavFlicker);
+})();
+</script>
+
+<!-- right panel: click-to-reveal -->
+<script>
+(function () {
+  var panel      = document.querySelector('.nora-side__panel');
+  var hoverImg   = document.querySelector('.nora-side__hover');
+  var storeImg   = document.querySelector('.nora-side__store');
+  var puGif      = document.querySelector('.nora-side__pu-gif');
+  var badgeImg   = document.querySelector('.nora-side__badge');
+  var priceEl    = document.querySelector('.nora-side__price-text');
+  var nameEl     = document.querySelector('.nora-side__name-text');
+  var buyLink    = document.querySelector('.nora-side__buy');
+  var seeMore    = document.querySelector('.nora-side__see-more');
+  var rightShelf = document.querySelector('.nora-shelf__right');
+  var closeBtn   = document.getElementById('nora-panel-close');
+  var currentItem = null;
+  if (!panel || !rightShelf) return;
+
+  /* track which variant IDs are already in cart — shared via window */
+  var inCart = window.noraInCart = window.noraInCart || {};
+  fetch('/cart.js').then(function(r){ return r.json(); }).then(function(c){
+    c.items.forEach(function(it){ inCart[String(it.variant_id)] = true; });
+  });
+
+  /* add to cart flicker */
+  if (buyLink) {
+    var blTimer = null, blOn = true;
+    buyLink.addEventListener('mouseenter', function () {
+      blOn = true; buyLink.style.opacity = '0.65';
+      blTimer = setInterval(function () { blOn = !blOn; buyLink.style.opacity = blOn ? '0.65' : '0'; }, 300);
+    });
+    buyLink.addEventListener('mouseleave', function () {
+      clearInterval(blTimer); blTimer = null; buyLink.style.opacity = '0.65';
+    });
+  }
+
+  if (seeMore) {
+    var smTimer = null, smOn = true;
+    seeMore.addEventListener('mouseenter', function () {
+      smOn = true; seeMore.style.opacity = '0.65';
+      smTimer = setInterval(function () { smOn = !smOn; seeMore.style.opacity = smOn ? '0.65' : '0'; }, 300);
+    });
+    seeMore.addEventListener('mouseleave', function () {
+      clearInterval(smTimer); smTimer = null; seeMore.style.opacity = '0.65';
+    });
+  }
+
+  var storeSrc      = storeImg ? storeImg.src : '';
+  var puTimer       = null;
+  var puStartTimer  = null;
+  var puFlashOn     = false;
+  var currentItemPu = null;
+  var placeholderEls = [];
+
+  function startPuFlash(itemPuEl) {
+    stopPuFlash();
+    currentItemPu = itemPuEl;
+    puFlashOn = true;
+    if (currentItemPu) currentItemPu.style.opacity = '1';
+    puGif.style.opacity = '1';
+    puTimer = setInterval(function () {
+      puFlashOn = !puFlashOn;
+      var v = puFlashOn ? '1' : '0';
+      if (currentItemPu) currentItemPu.style.opacity = v;
+      puGif.style.opacity = v;
+      placeholderEls.forEach(function (el) { el.style.opacity = puFlashOn ? '' : '0'; });
+    }, 300);
+  }
+
+  function stopPuFlash() {
+    if (puStartTimer) { clearTimeout(puStartTimer); puStartTimer = null; }
+    if (puTimer) { clearInterval(puTimer); puTimer = null; }
+    if (currentItemPu) { currentItemPu.style.opacity = '0'; currentItemPu = null; }
+    puGif.style.opacity = '0';
+    placeholderEls.forEach(function (el) { el.style.opacity = ''; });
+    placeholderEls = [];
+    puFlashOn = false;
+  }
+
+  function glitchIn(el, src, dur) {
+    placeholderEls = placeholderEls.filter(function (x) { return x !== el; });
+    el.style.opacity = '';
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.src = src;
+    el.style.animation = 'nora-img-reveal ' + (dur || '1.4s') + ' steps(16, end) forwards';
+  }
+
+  function closePanel() {
+    if (!currentItem) { panel.classList.remove('visible'); hoverImg.classList.remove('visible'); rightShelf.classList.remove('nora-panel-open'); stopPuFlash(); return; }
+
+    var iRect = currentItem.getBoundingClientRect();
+    var rRect = rightShelf.getBoundingClientRect();
+
+    /* hide panel content immediately */
+    panel.classList.remove('visible');
+    hoverImg.classList.remove('visible');
+    rightShelf.classList.remove('nora-panel-open');
+    stopPuFlash();
+
+    /* flying border box — reverse of open animation */
+    var fly = document.createElement('div');
+    fly.style.cssText = 'position:fixed;pointer-events:none;z-index:99999;' +
+      'border:2px solid rgba(255,255,255,0.18);' +
+      'top:' + rRect.top + 'px;left:' + rRect.left + 'px;' +
+      'width:' + rRect.width + 'px;height:' + rRect.height + 'px;';
+    document.body.appendChild(fly);
+
+    var STEP = 200;
+
+    /* step 1: expand back left, overshoot */
+    setTimeout(function () {
+      var w = (rRect.right - iRect.left) * 1.08;
+      var h = rRect.height * 1.35;
+      fly.style.left   = iRect.left + 'px';
+      fly.style.top    = (rRect.top + rRect.height / 2 - h / 2) + 'px';
+      fly.style.width  = w + 'px';
+      fly.style.height = h + 'px';
+    }, STEP);
+
+    /* step 2: contract toward item */
+    setTimeout(function () {
+      var w = (rRect.right - iRect.left) * 0.45;
+      var h = iRect.height * 2;
+      fly.style.left   = iRect.left + 'px';
+      fly.style.top    = (iRect.top + iRect.height / 2 - h / 2) + 'px';
+      fly.style.width  = w + 'px';
+      fly.style.height = h + 'px';
+    }, STEP * 2);
+
+    /* step 3: snap back to item */
+    setTimeout(function () {
+      fly.style.top    = iRect.top + 'px';
+      fly.style.left   = iRect.left + 'px';
+      fly.style.width  = iRect.width + 'px';
+      fly.style.height = iRect.height + 'px';
+    }, STEP * 3);
+
+    setTimeout(function () {
+      fly.remove();
+      currentItem = null;
+    }, STEP * 3 + 80);
+  }
+
+  function showPanel(item) {
+    currentItem = item;
+    var savedScroll = window.scrollY;
+    stopPuFlash();
+
+    /* reset store / badge to placeholder boxes */
+    if (storeImg) { storeImg.src = ''; storeImg.style.border = '2px solid rgba(255,255,255,0.18)'; }
+    puGif.src    = item.dataset.pu || '';
+    badgeImg.src = '';
+
+    /* clear mid section and show as placeholder box */
+    var midEl = panel.querySelector('.nora-side__mid');
+    if (nameEl) nameEl.textContent = '';
+    priceEl.textContent = '';
+    if (seeMore) {
+      seeMore.classList.remove('visible');
+      seeMore.href = item.dataset.url || '#';
+    }
+    if (buyLink) {
+      buyLink.classList.remove('visible');
+      /* wire onclick now so it's ready when visible */
+      buyLink.onclick = function (e) {
+        e.preventDefault();
+        var vid = item.dataset.variant;
+        if (!vid) return;
+        if (item.dataset.sold === 'true') return; /* sold out — block add */
+        if (inCart[String(vid)]) return; /* already in cart — block double add */
+        buyLink.textContent = '...';
+        fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: Number(vid), quantity: 1 })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('add failed ' + r.status);
+          return r.json();
+        }).then(function () {
+          inCart[String(vid)] = true;
+          buyLink.textContent = 'added';
+          buyLink.style.pointerEvents = 'none';
+          buyLink.style.opacity = '0.35';
+          fetch('/cart.js').then(function(r){ return r.json(); }).then(function(c){
+            var el = document.getElementById('nora-cart-count');
+            if (el) el.textContent = c.item_count;
+          });
+        }).catch(function (err) {
+          console.error(err);
+          buyLink.textContent = 'add to cart';
+        });
+      };
+    }
+    /* mid placeholder: border box at matching opacity */
+    if (midEl) { midEl.style.border = '2px solid rgba(255,255,255,0.18)'; midEl.style.opacity = '0.55'; }
+
+    /* hide entire X box until load completes */
+    var xSpanEl = document.getElementById('nora-panel-close-x');
+    if (closeBtn) { closeBtn.style.opacity = '0'; closeBtn.style.pointerEvents = 'none'; }
+
+    panel.classList.add('visible');
+    rightShelf.classList.add('nora-panel-open');
+    requestAnimationFrame(function () { window.scrollTo(0, savedScroll); });
+
+    var itemPuEl = item.querySelector('.nora-item__pu-new, .nora-item__pu-zasshi');
+    puStartTimer = setTimeout(function () { startPuFlash(itemPuEl); }, 1000);
+
+    placeholderEls = [];
+    if (storeImg) placeholderEls.push(storeImg);
+    placeholderEls.push(badgeImg);
+
+    /* reveal mid content + X at 1s */
+    setTimeout(function () {
+      if (midEl) { midEl.style.border = ''; midEl.style.opacity = ''; }
+      if (nameEl) nameEl.textContent = item.dataset.name || '';
+      priceEl.textContent = item.dataset.price || '';
+      if (buyLink) {
+        var vidStr = String(item.dataset.variant || '');
+        if (item.dataset.sold === 'true') {
+          buyLink.textContent = 'sold out';
+          buyLink.style.pointerEvents = 'none';
+          buyLink.style.opacity = '0.35';
+        } else if (inCart[vidStr]) {
+          buyLink.textContent = 'added';
+          buyLink.style.pointerEvents = 'none';
+          buyLink.style.opacity = '0.35';
+        } else {
+          buyLink.textContent = 'add to cart';
+          buyLink.style.pointerEvents = '';
+          buyLink.style.opacity = '';
+        }
+        buyLink.classList.add('visible');
+      }
+      if (seeMore) seeMore.classList.add('visible');
+      if (closeBtn) { closeBtn.style.opacity = ''; closeBtn.style.pointerEvents = ''; }
+    }, 1000);
+
+    /* product img: border box placeholder for 1s (same as store img), then pop in */
+    if (item.dataset.img) {
+      hoverImg.src = '';
+      hoverImg.style.border = '2px solid rgba(255,255,255,0.18)';
+      hoverImg.classList.add('visible');
+      hoverImg.classList.add('nora-hover-loading');
+      placeholderEls.push(hoverImg);
+      setTimeout(function () {
+        placeholderEls = placeholderEls.filter(function (x) { return x !== hoverImg; });
+        hoverImg.style.border = '';
+        hoverImg.style.opacity = '';
+        hoverImg.classList.remove('nora-hover-loading');
+        hoverImg.src = item.dataset.img;
+      }, 1000);
+    } else {
+      hoverImg.classList.remove('visible');
+    }
+
+    if (storeImg) setTimeout(function () {
+      placeholderEls = placeholderEls.filter(function (x) { return x !== storeImg; });
+      storeImg.style.opacity = '';
+      storeImg.style.border = '';
+      storeImg.src = storeSrc;
+    }, 1000);
+    setTimeout(function () {
+      placeholderEls = placeholderEls.filter(function (x) { return x !== badgeImg; });
+      badgeImg.style.opacity = '';
+      badgeImg.src = item.dataset.badge || '';
+    }, 1000);
+  }
+
+  document.querySelectorAll('.nora-item a').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var item = link.closest('.nora-item');
+      if (!item) return;
+
+      var iRect = item.getBoundingClientRect();
+      var rRect = rightShelf.getBoundingClientRect();
+      var cx = iRect.left + iRect.width / 2;
+      var cy = iRect.top  + iRect.height / 2;
+
+      /* flying border box */
+      var fly = document.createElement('div');
+      fly.style.cssText = 'position:fixed;pointer-events:none;z-index:99999;' +
+        'border:2px solid rgba(255,255,255,0.18);' +
+        'top:' + iRect.top + 'px;left:' + iRect.left + 'px;' +
+        'width:' + iRect.width + 'px;height:' + iRect.height + 'px;';
+      document.body.appendChild(fly);
+
+      var STEP = 200;
+
+      /* step 1: expand right-biased — left edge stays, right pushes out */
+      setTimeout(function () {
+        var w = (rRect.right - iRect.left) * 0.45;
+        var h = iRect.height * 2;
+        fly.style.left   = iRect.left + 'px';
+        fly.style.top    = (iRect.top + iRect.height / 2 - h / 2) + 'px';
+        fly.style.width  = w + 'px';
+        fly.style.height = h + 'px';
+      }, STEP);
+
+      /* step 2: push further right, overshoot past panel */
+      setTimeout(function () {
+        var w = (rRect.right - iRect.left) * 1.08; /* overshoot */
+        var h = rRect.height * 1.35;
+        fly.style.left   = iRect.left + 'px';
+        fly.style.top    = (rRect.top + rRect.height / 2 - h / 2) + 'px';
+        fly.style.width  = w + 'px';
+        fly.style.height = h + 'px';
+      }, STEP * 2);
+
+      /* step 3: shrink and snap exactly onto right panel */
+      setTimeout(function () {
+        fly.style.top    = rRect.top + 'px';
+        fly.style.left   = rRect.left + 'px';
+        fly.style.width  = rRect.width + 'px';
+        fly.style.height = rRect.height + 'px';
+      }, STEP * 3);
+
+      /* reveal panel beneath */
+      setTimeout(function () {
+        fly.remove();
+        showPanel(item);
+      }, STEP * 3 + 80);
+    });
+  });
+
+  /* close button — flicker only the × character, box stays visible */
+  if (closeBtn) {
+    var xSpan  = document.getElementById('nora-panel-close-x');
+    var xTimer = null, xOn = true;
+    closeBtn.addEventListener('mouseenter', function () {
+      if (!xSpan) return;
+      xOn = true; xSpan.style.opacity = '1';
+      xTimer = setInterval(function () { xOn = !xOn; xSpan.style.opacity = xOn ? '1' : '0'; }, 300);
+    });
+    closeBtn.addEventListener('mouseleave', function () {
+      clearInterval(xTimer); xTimer = null;
+      if (xSpan) xSpan.style.opacity = '1';
+    });
+    closeBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      closePanel();
+    });
+  }
+
+})();
+
+</script>
+
+<!-- title canvas — same pipeline as home page, top-left of banner -->
+<script>
+(function () {
+  var PIXEL_SCALE = 1.5;
+  var DURATION    = 3400;
+  var TEXT        = 'noraneko';
+
+  var canvas = document.getElementById('shopTitleCanvas');
+  var ctx    = canvas.getContext('2d');
+
+  function setup() {
+    var banner = canvas.parentElement;
+    var w = window.innerWidth; /* intentional: wider than banner → CSS squishes horizontally */
+    var h = banner.offsetHeight || 280;
+    canvas.width  = Math.ceil(w / PIXEL_SCALE);
+    canvas.height = Math.ceil(h / PIXEL_SCALE);
+  }
+
+  function applyDefaults(fs) {
+    ctx.font      = '400 ' + fs + 'px "Estonia", serif';
+    ctx.textAlign = 'left';
+    ctx.lineWidth = 0.4;
+  }
+
+  var KANJI   = ['野', '良', '猫'];
+  var KANJI_FS = Math.round(38 / PIXEL_SCALE);   /* ~25 logical px */
+
+  function drawKanji() {
+    var lw = canvas.width;
+    var lh = canvas.height;
+    var kx = lw - Math.round(20 / PIXEL_SCALE);        /* right edge */
+    var totalH = KANJI.length * KANJI_FS * 1.15;
+    var ky = Math.round((lh - totalH) / 2) + KANJI_FS; /* vertically centred */
+
+    ctx.save();
+    ctx.filter = 'blur(0.6px)';
+    KANJI.forEach(function (char, i) {
+      var cy = ky + i * KANJI_FS * 1.15;
+      [[-0.3, 0.3, 0.18], [0.2, 0, 0.38], [0, 0, 0.92]].forEach(function (pass) {
+        var dx = pass[0], dy = pass[1], alpha = pass[2];
+        ctx.font      = '400 ' + KANJI_FS + 'px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
+        ctx.textAlign = 'right';
+        ctx.lineWidth = 0.4;
+        ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+        ctx.strokeText(char, kx + dx, cy + dy);
+      });
+    });
+    ctx.restore();
+  }
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+
+    setup();
+    var lw = canvas.width;
+    var lh = canvas.height;
+    var fs = Math.round(72 / PIXEL_SCALE);
+    applyDefaults(fs);
+
+    var textLeft = Math.round(20 / PIXEL_SCALE);
+    var y = Math.round(fs * 0.82);
+
+    ctx.save();
+    ctx.filter = 'blur(0.6px)';
+    [[-0.3, 0.3, 0.18], [0.2, 0, 0.38], [0, 0, 0.92]].forEach(function (pass) {
+      var dx = pass[0], dy = pass[1], alpha = pass[2];
+      ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+      ctx.strokeText(TEXT, textLeft + dx, y + dy);
+    });
+    ctx.restore();
+
+    drawKanji();
+  }
+
+  document.fonts.load('400 48px "Estonia"')
+    .then(function () { requestAnimationFrame(start); })
+    .catch(function () { requestAnimationFrame(start); });
+  setTimeout(start, 800);
+
+  window.addEventListener('resize', setup);
+})();
+</script>
+
+<!-- page entrance: single fixed cover slides at one consistent speed -->
+<script>
+(function () {
+  var nav   = document.querySelector('.nora-nav');
+  var map   = document.querySelector('.nora-side__map');
+  var shelf = document.querySelector('.nora-shelf');
+  var items = Array.from(document.querySelectorAll('.nora-item'));
+  var label = document.querySelector('.nora-shelf__label');
+
+  /* hide anything that shouldn't flash before the cover arrives */
+  if (nav)   nav.style.opacity   = '0';
+  if (map)   map.style.opacity   = '0';
+  if (label) label.style.opacity = '0';
+
+  /* ── single fixed black cover, one consistent speed ────────────────── */
+  var COVER_DUR = 4680;
+  var VH        = window.innerHeight;
+
+  var cover = document.getElementById('nora-entry-cover');
+
+  var covStyle = document.createElement('style');
+  covStyle.textContent = '@keyframes nora-broken-cover{' +
+    '0%{transform:translateY(0%);animation-timing-function:steps(1,end)}' +
+    '3%{transform:translateY(3%);animation-timing-function:steps(1,end)}' +
+    '6%{transform:translateY(7%);animation-timing-function:steps(1,end)}' +
+    '8%{transform:translateY(10%);animation-timing-function:steps(1,end)}' +
+    '11%{transform:translateY(13%);animation-timing-function:steps(1,end)}' +
+    '14%{transform:translateY(17%);animation-timing-function:steps(1,end)}' +
+    '17%{transform:translateY(21%);animation-timing-function:steps(1,end)}' +
+    '19%{transform:translateY(23%);animation-timing-function:steps(1,end)}' +
+    '22%{transform:translateY(27%);animation-timing-function:steps(1,end)}' +
+    '25%{transform:translateY(31%);animation-timing-function:steps(1,end)}' +
+    '27%{transform:translateY(34%);animation-timing-function:steps(1,end)}' +
+    '30%{transform:translateY(38%);animation-timing-function:steps(1,end)}' +
+    '33%{transform:translateY(42%);animation-timing-function:steps(1,end)}' +
+    '36%{transform:translateY(45%);animation-timing-function:steps(1,end)}' +
+    '38%{transform:translateY(48%);animation-timing-function:steps(1,end)}' +
+    '41%{transform:translateY(51%);animation-timing-function:steps(1,end)}' +
+    '43%{transform:translateY(54%);animation-timing-function:steps(1,end)}' +
+    '46%{transform:translateY(57%);animation-timing-function:steps(1,end)}' +
+    '49%{transform:translateY(61%);animation-timing-function:steps(1,end)}' +
+    '52%{transform:translateY(64%);animation-timing-function:steps(1,end)}' +
+    '54%{transform:translateY(67%);animation-timing-function:steps(1,end)}' +
+    '57%{transform:translateY(70%);animation-timing-function:steps(1,end)}' +
+    '59%{transform:translateY(72%);animation-timing-function:steps(1,end)}' +
+    '62%{transform:translateY(75%);animation-timing-function:steps(1,end)}' +
+    '65%{transform:translateY(79%);animation-timing-function:steps(1,end)}' +
+    '68%{transform:translateY(82%);animation-timing-function:steps(1,end)}' +
+    '70%{transform:translateY(84%);animation-timing-function:steps(1,end)}' +
+    '73%{transform:translateY(87%);animation-timing-function:steps(1,end)}' +
+    '76%{transform:translateY(90%);animation-timing-function:steps(1,end)}' +
+    '79%{transform:translateY(92%);animation-timing-function:steps(1,end)}' +
+    '81%{transform:translateY(94%);animation-timing-function:steps(1,end)}' +
+    '84%{transform:translateY(96%);animation-timing-function:steps(1,end)}' +
+    '87%{transform:translateY(97%);animation-timing-function:steps(1,end)}' +
+    '90%{transform:translateY(98%);animation-timing-function:steps(1,end)}' +
+    '94%{transform:translateY(99%);animation-timing-function:steps(1,end)}' +
+    '100%{transform:translateY(100%)}}';
+  document.head.appendChild(covStyle);
+
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      cover.style.animation = 'nora-broken-cover ' + COVER_DUR + 'ms linear forwards';
+      setTimeout(function () { cover.remove(); covStyle.remove(); }, COVER_DUR + 100);
+    });
+  });
+
+  /* reveal each element when the cover edge passes its viewport position */
+  function revealAt(el, viewportY) {
+    var t = Math.max(0, viewportY / VH * COVER_DUR);
+    setTimeout(function () { el.style.removeProperty('opacity'); }, t);
+  }
+
+  if (nav)   revealAt(nav,   nav.getBoundingClientRect().top);
+  if (map)   revealAt(map,   map.getBoundingClientRect().top);
+  if (label) revealAt(label, label.getBoundingClientRect().top);
+
+
+})();
+</script>
+
+<!-- from-home transition: phantom canvas shows home scene, wiped away by stutter in two phases -->
+<script>
+(function () {
+  var fromHome = sessionStorage.getItem('nora-from-home') === '1';
+  sessionStorage.removeItem('nora-from-home');
+  if (!fromHome) return;
+
+  var COVER_DUR = 4680;
+  var VH        = window.innerHeight;
+  var nav       = document.querySelector('.nora-nav');
+  var map       = document.querySelector('.nora-side__map');
+  var label     = document.querySelector('.nora-shelf__label');
+
+  if (nav)   nav.style.opacity = '0';
+  if (map)   map.style.opacity = '0';
+  if (label) label.style.opacity = '0';
+
+  var covSteps = [
+    [0,0],[3,3],[6,7],[8,10],[11,13],[14,17],[17,21],[19,23],[22,27],[25,31],
+    [27,34],[30,38],[33,42],[36,45],[38,48],[41,51],[43,54],[46,57],[49,61],
+    [52,64],[54,67],[57,70],[59,72],[62,75],[65,79],[68,82],[70,84],[73,87],
+    [76,90],[79,92],[81,94],[84,96],[87,97],[90,98],[94,99],[100,100]
+  ];
+
+  var snap    = sessionStorage.getItem('nora-scene-snap');
+  var phantom = document.getElementById('phantomCanvas');
+  sessionStorage.removeItem('nora-scene-snap');
+
+  if (phantom && snap) {
+    var img = new Image();
+    img.onload = function () {
+      phantom.width  = img.naturalWidth;
+      phantom.height = img.naturalHeight;
+      phantom.getContext('2d').drawImage(img, 0, 0);
+      phantom.style.opacity = '1';
+
+      /* phase 1: phantom reveals home scene from top in stutter steps (matches cover slide) */
+      var kfStr = '@keyframes nora-phantom-clip{';
+      covSteps.forEach(function (s) {
+        var show = (100 - s[1]).toFixed(1);
+        kfStr += s[0] + '%{clip-path:inset(0 0 ' + show + '% 0);animation-timing-function:steps(1,end)}';
+      });
+      kfStr += '}';
+      var st = document.createElement('style');
+      st.textContent = kfStr;
+      document.head.appendChild(st);
+      phantom.style.animation = 'nora-phantom-clip ' + COVER_DUR + 'ms linear forwards';
+
+      /* phase 2: cover2 slides in BELOW phantom — tree stays visible in covered area,
+         shrinking from top as phase 2 cover sweeps down */
+      setTimeout(function () {
+        var cover2 = document.createElement('div');
+        cover2.style.cssText = 'position:fixed;top:0;left:0;right:0;height:100vh;background:#000;z-index:99995;pointer-events:none;';
+        document.body.appendChild(cover2);
+
+        var kfCover2  = '@keyframes nora-broken-cover-b{';
+        var kfShrink  = '@keyframes nora-phantom-shrink{';
+        covSteps.forEach(function (s) {
+          var p = s[0], y = s[1].toFixed(1);
+          kfCover2 += p + '%{transform:translateY(' + y + '%);animation-timing-function:steps(1,end)}';
+          kfShrink += p + '%{clip-path:inset(' + y + '% 0 0 0);animation-timing-function:steps(1,end)}';
+        });
+        kfCover2 += '}'; kfShrink += '}';
+
+        var st2 = document.createElement('style');
+        st2.textContent = kfCover2 + ' ' + kfShrink;
+        document.head.appendChild(st2);
+        st.remove();
+
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            cover2.style.animation  = 'nora-broken-cover-b '  + COVER_DUR + 'ms linear forwards';
+            phantom.style.animation = 'nora-phantom-shrink ' + COVER_DUR + 'ms linear forwards';
+            setTimeout(function () { phantom.remove(); cover2.remove(); st2.remove(); }, COVER_DUR + 100);
+          });
+        });
+      }, COVER_DUR);
+    };
+    img.src = snap;
+  }
+
+  function revealAt(el, viewportY) {
+    var t = Math.max(0, viewportY / VH * COVER_DUR);
+    setTimeout(function () { el.style.removeProperty('opacity'); }, t);
+  }
+  if (nav)   revealAt(nav,   nav.getBoundingClientRect().top);
+  if (map)   revealAt(map,   map.getBoundingClientRect().top);
+  if (label) revealAt(label, label.getBoundingClientRect().top);
+})();
+</script>
+
+<!-- yarn ball cursor -->
+<script>
+(function () {
+  var PS = 2.8;
+  var c  = document.createElement('canvas');
+  c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99998;pointer-events:none;image-rendering:pixelated;opacity:0.72;';
+  document.body.appendChild(c);
+  var ctx = c.getContext('2d');
+  function resize() { c.width=Math.ceil(window.innerWidth/PS); c.height=Math.ceil(window.innerHeight/PS); }
+  resize(); window.addEventListener('resize', resize);
+  var mx=c.width*0.5, my=c.height*0.5;
+  document.addEventListener('mousemove', function(e){ mx=e.clientX/PS; my=e.clientY/PS; });
+  var bx=mx, by=my, N=24, SEG=1.8, GRAVITY=0.055, DAMP=0.987;
+  var nodes=Array.from({length:N},function(){ return {x:mx,y:my,px:mx,py:my}; });
+  function physics(){
+    bx+=(mx-bx)*0.26; by+=(my-by)*0.26;
+    nodes[0].x=bx; nodes[0].y=by;
+    for(var i=1;i<N;i++){
+      var n=nodes[i],vx=(n.x-n.px)*DAMP,vy=(n.y-n.py)*DAMP;
+      n.px=n.x;n.py=n.y;n.x+=vx;n.y+=vy+GRAVITY;
+    }
+    for(var iter=0;iter<8;iter++){
+      for(var i=0;i<N-1;i++){
+        var a=nodes[i],b=nodes[i+1],dx=b.x-a.x,dy=b.y-a.y;
+        var d=Math.sqrt(dx*dx+dy*dy)||1e-6,f=(d-SEG)/d*0.5;
+        if(i>0){a.x+=dx*f;a.y+=dy*f;} b.x-=dx*f;b.y-=dy*f;
+      }
+    }
+  }
+  function drawBall(){
+    var r=4.2,jx=(Math.random()-0.5)*0.35,jy=(Math.random()-0.5)*0.35;
+    [[0.18,-0.3,0.3],[0.38,0.2,0],[0.92,0,0]].forEach(function(p){
+      var a=p[0],dx=p[1],dy=p[2],cx=bx+dx+jx,cy=by+dy+jy;
+      ctx.strokeStyle='rgba(255,255,255,'+a+')'; ctx.lineWidth=0.42; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+      for(var yi=-r+0.9;yi<r;yi+=1.25){
+        var hw=Math.sqrt(Math.max(0,r*r-yi*yi));
+        ctx.beginPath(); ctx.moveTo(cx-hw,cy+yi); ctx.quadraticCurveTo(cx,cy+yi+0.55,cx+hw,cy+yi); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(cx-r*0.8,cy-r*0.55); ctx.quadraticCurveTo(cx,cy+0.4,cx+r*0.8,cy+r*0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx+r*0.8,cy-r*0.55); ctx.quadraticCurveTo(cx,cy+0.4,cx-r*0.8,cy+r*0.55); ctx.stroke();
+    });
+  }
+  function drawTail(){
+    [[0.18,-0.3,0.3],[0.38,0.2,0],[0.92,0,0]].forEach(function(p){
+      var a=p[0],dx=p[1],dy=p[2];
+      ctx.strokeStyle='rgba(255,255,255,'+a+')'; ctx.lineWidth=0.36; ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.beginPath(); ctx.moveTo(nodes[0].x+dx,nodes[0].y+dy);
+      for(var i=1;i<N;i++){
+        var mx2=(nodes[i].x+nodes[i-1].x)*0.5+dx, my2=(nodes[i].y+nodes[i-1].y)*0.5+dy;
+        ctx.quadraticCurveTo(nodes[i-1].x+dx,nodes[i-1].y+dy,mx2,my2);
+      }
+      ctx.stroke();
+    });
+  }
+  function loop(){ physics(); ctx.clearRect(0,0,c.width,c.height); drawTail(); drawBall(); requestAnimationFrame(loop); }
+  loop();
+})();
+</script>
+
+<!-- ── WEIGHTED SCROLL ─────────────────────────────────────── -->
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if ('ontouchstart' in window) return;
+
+  var target  = window.scrollY;
+  var current = target;
+  var rafId   = null;
+  var EASE    = 0.09;
+
+  window.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    target += e.deltaY;
+    target = Math.max(0, Math.min(target, document.documentElement.scrollHeight - window.innerHeight));
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false });
+
+  function tick() {
+    current += (target - current) * EASE;
+    window.scrollTo(0, current);
+    if (Math.abs(target - current) > 0.5) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      window.scrollTo(0, target);
+      current = target;
+      rafId = null;
+    }
+  }
+})();
+</script>
+
+
 
 {% schema %}
 {
