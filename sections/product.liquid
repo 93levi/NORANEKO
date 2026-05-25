@@ -1,52 +1,987 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+{% stylesheet %}
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; }
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
+body {
+  background: #000;
+  color: #fff;
+  font-family: "Estonia", serif;
+  cursor: none;
+  overflow-x: hidden;
+  overflow-y: auto !important;
+}
+
+.nora-page {
+  position: relative;
+  z-index: 2;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
+* { cursor: none !important; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+
+#shopify-section-group-header-group,
+#shopify-section-group-footer-group,
+header, footer {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* ── BACKDROP ─────────────────────────────────────────── */
+
+.nora-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.nora-backdrop video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(1.3) contrast(1.08) saturate(1.15);
+}
+
+/* ── VIDEO BANNER ─────────────────────────────────────── */
+
+.nora-banner-wrap {
+  padding: 64px 240px 0;
+}
+
+.nora-banner {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  background: #000;
+  overflow: hidden;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  border-left: 1px solid rgba(255,255,255,0.18);
+  border-right: 1px solid rgba(255,255,255,0.18);
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+  border-radius: 12px 12px 0 0;
+}
+
+.nora-video-src {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#shopTitleCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.82;
+}
+
+/* ── NAV ──────────────────────────────────────────────── */
+
+.nora-nav {
+  margin: 0 240px;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 40px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 12px 12px;
+  border-left: 1px solid rgba(255,255,255,0.18);
+  border-right: 1px solid rgba(255,255,255,0.18);
+  border-bottom: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.025);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.nora-nav a,
+.nora-nav__audio {
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: #fff;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  white-space: nowrap;
+  -webkit-text-stroke: 1.0px currentColor;
+}
+
+.nora-nav a.nora-nav__archives {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  opacity: 0;
+  transition: none;
+}
+
+body.flash-on .nora-nav a.nora-nav__archives { opacity: 0.88; }
+body.flash-on .nora-nav a.nora-nav__archives:hover { opacity: 1; }
+
+.nora-nav__archives img {
+  height: 26px;
+  width: auto;
+  display: block;
+  filter: invert(1) grayscale(1) blur(0.6px);
+}
+
+.nora-back-arrow {
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  color: #fff;
+  opacity: 0.7;
+  filter: blur(0.6px);
+  transition: none;
+  margin-right: -36px;
+  position: relative;
+  z-index: 1;
+  -webkit-text-stroke: 1.0px currentColor;
+}
+
+.nora-nav__audio {
+  margin-left: auto;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* ── PRODUCT LAYOUT ───────────────────────────────────── */
+
+.nora-product {
+  display: flex;
+  gap: 32px;
+  padding: 40px 240px 100px;
+  align-items: flex-start;
+}
+
+/* ── LEFT: images ─────────────────────────────────────── */
+
+.nora-product__images {
+  flex: 0 0 52%;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+.nora-product__images::before { display: none; }
+
+.nora-product__img-main {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+.nora-product__img-strip {
+  display: flex;
+  gap: 3px;
+  margin-top: 3px;
+  position: relative;
+  z-index: 1;
+}
+
+.nora-product__img-thumb {
+  flex: 1;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+.nora-product__img-thumb:hover,
+.nora-product__img-thumb.active { opacity: 1; }
+
+/* ── RIGHT: info ──────────────────────────────────────── */
+
+.nora-product__info {
+  flex: 1;
+  min-width: 0;
+  position: sticky;
+  top: 24px;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.025);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.10),
+    inset 1px 0 0 rgba(255,255,255,0.04),
+    inset -1px 0 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 rgba(255,255,255,0.02),
+    0 8px 40px rgba(0,0,0,0.45),
+    0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* topbar-style header strip */
+.nora-product__infobar {
+  width: 100%;
+  height: 32px;
+  border-radius: 14px 14px 0 0;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  background: rgba(255,255,255,0.03);
+  -webkit-backdrop-filter: blur(6px) brightness(1.08) saturate(1.08);
+  backdrop-filter: blur(6px) brightness(1.08) saturate(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 1px 0 0 rgba(255,255,255,0.04),
+    inset -1px 0 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nora-product__infobar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.04), transparent);
+  pointer-events: none;
+  border-radius: 14px 14px 0 0;
+}
+.nora-product__infobar-title {
+  font-family: "Estonia", serif;
+  font-size: 24px;
+  letter-spacing: 0.14em;
+  color: #fff;
+  opacity: 0.28;
+  filter: blur(0.5px);
+  -webkit-text-stroke: 1.0px currentColor;
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.nora-product__body {
+  padding: 20px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* title + price bubble */
+.nora-product__title-bubble {
+  position: relative;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nora-product__title-bubble::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.025);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 1px 0 0 rgba(255,255,255,0.05),
+    inset -1px 0 0 rgba(255,255,255,0.05),
+    inset 0 -1px 0 rgba(255,255,255,0.03);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nora-product__title {
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  font-weight: 400;
+  line-height: 1.2;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  -webkit-text-stroke: 1.0px currentColor;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.nora-product__price {
+  font-family: "Estonia", serif;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  -webkit-text-stroke: 1.0px currentColor;
+  position: relative;
+  z-index: 1;
+}
+
+.nora-product__price s {
+  opacity: 0.38;
+  margin-right: 8px;
+}
+
+.nora-product__sold-label {
+  font-family: "Estonia", serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: lowercase;
+  opacity: 0.22;
+  filter: blur(0.6px);
+  -webkit-text-stroke: 1.0px currentColor;
+}
+
+.nora-product__divider {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.10);
+  margin: 2px 0;
+}
+
+.nora-product__desc {
+  font-family: "Estonia", serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+  opacity: 0.48;
+  filter: blur(0.6px);
+  -webkit-text-stroke: 1.0px currentColor;
+}
+
+.nora-product__desc p { margin-bottom: 8px; }
+.nora-product__desc p:last-child { margin-bottom: 0; }
+
+/* ── FORM ─────────────────────────────────────────────── */
+
+.nora-product__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nora-product__field-label {
+  font-family: "Estonia", serif;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+  opacity: 0.32;
+  filter: blur(0.6px);
+  -webkit-text-stroke: 1.0px currentColor;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.nora-product__select {
+  width: 100%;
+  background: transparent;
+  color: #fff;
+  font-family: "Estonia", serif;
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  border: none;
+  padding: 8px 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  -webkit-text-stroke: 1.0px currentColor;
+  outline: none;
+  position: relative;
+}
+
+/* glass wrapper for select */
+.nora-product__select-wrap {
+  position: relative;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.025);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 1px 0 0 rgba(255,255,255,0.05),
+    inset -1px 0 0 rgba(255,255,255,0.05),
+    inset 0 -1px 0 rgba(255,255,255,0.03);
+}
+
+.nora-product__atc {
+  font-family: "Estonia", serif;
+  font-size: 26px;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  color: #fff;
+  background: rgba(255,255,255,0.025);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 0;
+  width: 100%;
+  opacity: 0.65;
+  filter: blur(0.6px);
+  -webkit-text-stroke: 1.0px currentColor;
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 1px 0 0 rgba(255,255,255,0.05),
+    inset -1px 0 0 rgba(255,255,255,0.05),
+    inset 0 -1px 0 rgba(255,255,255,0.03);
+}
+
+.nora-product__atc:hover:not(:disabled) { opacity: 1; }
+.nora-product__atc:disabled { opacity: 0.2; }
+
+.nora-product__confirm {
+  font-family: "Estonia", serif;
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  opacity: 0;
+  filter: blur(0.6px);
+  -webkit-text-stroke: 1.0px currentColor;
+  text-align: center;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.nora-product__confirm.visible { opacity: 0.55; }
+
+/* bottom bar */
+.nora-product__bottombar {
+  width: 100%;
+  height: 32px;
+  border-radius: 0 0 14px 14px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  background: rgba(255,255,255,0.03);
+  -webkit-backdrop-filter: blur(6px) brightness(1.08) saturate(1.08);
+  backdrop-filter: blur(6px) brightness(1.08) saturate(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    inset 1px 0 0 rgba(255,255,255,0.04),
+    inset -1px 0 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nora-product__bottombar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(to top, rgba(255,255,255,0.04), transparent);
+  pointer-events: none;
+  border-radius: 0 0 14px 14px;
+}
+
+/* phantom */
+#phantomCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ── MOBILE ───────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .nora-banner-wrap { padding: 40px 20px 0; }
+  .nora-nav { margin: 0 20px; padding: 0 16px; gap: 20px; }
+  .nora-nav a, .nora-nav__audio { font-size: 20px; }
+  .nora-product { flex-direction: column; padding: 24px 20px 60px; gap: 20px; }
+  .nora-product__images { width: 100%; }
+  .nora-product__info { position: static; }
+}
+
+{% endstylesheet %}
+
+<!-- cover: injected immediately so it appears before any content renders -->
+<script>
+(function () {
+  var cover = document.createElement('div');
+  cover.style.cssText = 'position:fixed;top:0;left:0;right:0;height:100vh;background:#000;z-index:99997;pointer-events:none;';
+  document.body.appendChild(cover);
+
+  var COVER_DUR = 4680;
+  var covStyle = document.createElement('style');
+  covStyle.textContent = '@keyframes nora-broken-cover{' +
+    '0%{transform:translateY(0%);animation-timing-function:steps(1,end)}' +
+    '2%{transform:translateY(2.5%);animation-timing-function:steps(1,end)}' +
+    '4%{transform:translateY(5%);animation-timing-function:steps(1,end)}' +
+    '6%{transform:translateY(8%);animation-timing-function:steps(1,end)}' +
+    '8%{transform:translateY(11%);animation-timing-function:steps(1,end)}' +
+    '10%{transform:translateY(14%);animation-timing-function:steps(1,end)}' +
+    '12%{transform:translateY(16%);animation-timing-function:steps(1,end)}' +
+    '14%{transform:translateY(19%);animation-timing-function:steps(1,end)}' +
+    '16%{transform:translateY(22%);animation-timing-function:steps(1,end)}' +
+    '18%{transform:translateY(25%);animation-timing-function:steps(1,end)}' +
+    '20%{transform:translateY(28%);animation-timing-function:steps(1,end)}' +
+    '22%{transform:translateY(31%);animation-timing-function:steps(1,end)}' +
+    '24%{transform:translateY(33.5%);animation-timing-function:steps(1,end)}' +
+    '26%{transform:translateY(36%);animation-timing-function:steps(1,end)}' +
+    '28%{transform:translateY(39%);animation-timing-function:steps(1,end)}' +
+    '30%{transform:translateY(42%);animation-timing-function:steps(1,end)}' +
+    '32%{transform:translateY(44.5%);animation-timing-function:steps(1,end)}' +
+    '34%{transform:translateY(47%);animation-timing-function:steps(1,end)}' +
+    '36%{transform:translateY(50%);animation-timing-function:steps(1,end)}' +
+    '38%{transform:translateY(52.5%);animation-timing-function:steps(1,end)}' +
+    '40%{transform:translateY(55%);animation-timing-function:steps(1,end)}' +
+    '42%{transform:translateY(57.5%);animation-timing-function:steps(1,end)}' +
+    '44%{transform:translateY(60%);animation-timing-function:steps(1,end)}' +
+    '46%{transform:translateY(62.5%);animation-timing-function:steps(1,end)}' +
+    '48%{transform:translateY(65%);animation-timing-function:steps(1,end)}' +
+    '50%{transform:translateY(67.5%);animation-timing-function:steps(1,end)}' +
+    '52%{transform:translateY(70%);animation-timing-function:steps(1,end)}' +
+    '54%{transform:translateY(72.5%);animation-timing-function:steps(1,end)}' +
+    '56%{transform:translateY(75%);animation-timing-function:steps(1,end)}' +
+    '58%{transform:translateY(77%);animation-timing-function:steps(1,end)}' +
+    '60%{transform:translateY(79%);animation-timing-function:steps(1,end)}' +
+    '62%{transform:translateY(81%);animation-timing-function:steps(1,end)}' +
+    '65%{transform:translateY(84%);animation-timing-function:steps(1,end)}' +
+    '68%{transform:translateY(86.5%);animation-timing-function:steps(1,end)}' +
+    '71%{transform:translateY(88.5%);animation-timing-function:steps(1,end)}' +
+    '74%{transform:translateY(90.5%);animation-timing-function:steps(1,end)}' +
+    '77%{transform:translateY(92%);animation-timing-function:steps(1,end)}' +
+    '80%{transform:translateY(93.5%);animation-timing-function:steps(1,end)}' +
+    '83%{transform:translateY(95%);animation-timing-function:steps(1,end)}' +
+    '86%{transform:translateY(96.5%);animation-timing-function:steps(1,end)}' +
+    '89%{transform:translateY(97.5%);animation-timing-function:steps(1,end)}' +
+    '92%{transform:translateY(98.5%);animation-timing-function:steps(1,end)}' +
+    '95%{transform:translateY(99.5%);animation-timing-function:steps(1,end)}' +
+    '98%{transform:translateY(99.8%);animation-timing-function:steps(1,end)}' +
+    '100%{transform:translateY(100%)}}';
+  document.head.appendChild(covStyle);
+
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      cover.style.animation = 'nora-broken-cover ' + COVER_DUR + 'ms linear forwards';
+      setTimeout(function () { cover.remove(); covStyle.remove(); }, COVER_DUR + 100);
+    });
+  });
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Estonia&display=swap" rel="stylesheet">
+
+<canvas id="phantomCanvas"></canvas>
+<audio id="bgm" src="{{ 'apocalypse.mp3' | asset_url }}" preload="auto" loop playsinline></audio>
+
+<!-- backdrop video -->
+<div class="nora-backdrop" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="{{ 'backdrop_trimmed.mp4' | asset_url }}" type="video/mp4">
+  </video>
 </div>
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
+<style>
+  body { background: #000 !important; }
+  .nora-page { background: transparent !important; position: relative; z-index: 1; }
+  :root { --arabesque-url: url('{{ 'arabesque.jpg' | asset_url }}'); }
+  .nora-banner-wrap { padding-bottom: 0 !important; }
+  .nora-banner { border-top: 1px solid rgba(255,255,255,0.18) !important; border-left: 1px solid rgba(255,255,255,0.18) !important; border-right: 1px solid rgba(255,255,255,0.18) !important; border-bottom: 1px solid rgba(255,255,255,0.10) !important; border-radius: 12px 12px 0 0 !important; box-shadow: none !important; }
+  .nora-nav { margin-top: 0 !important; margin-left: 240px !important; margin-right: 240px !important; padding-left: 40px !important; padding-right: 40px !important; height: 40px !important; }
+  .nora-nav { position: relative !important; overflow: hidden !important; border-radius: 0 0 12px 12px !important; border-top: none !important; border-left: 1px solid rgba(255,255,255,0.18) !important; border-right: 1px solid rgba(255,255,255,0.18) !important; border-bottom: 1px solid rgba(255,255,255,0.18) !important; background: rgba(255,255,255,0.025) !important; -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; box-shadow: none !important; }
+  .nora-nav a, .nora-nav__audio { -webkit-text-stroke: 1.0px currentColor; }
+  .nora-nav::before, .nora-nav::after { display: none !important; content: none !important; }
+  .nora-nav a:hover, .nora-nav__audio:hover { opacity: 0.65; animation: none !important; transition: none !important; }
+</style>
+
+<div class="nora-page">
+
+<!-- ── VIDEO BANNER ───────────────────────────────────── -->
+<div class="nora-banner-wrap">
+  <div class="nora-banner">
+    <video class="nora-video-src" autoplay muted loop playsinline preload="auto">
+      <source src="{{ 'absol_trimmed.mp4' | asset_url }}" type="video/mp4">
+    </video>
+    <canvas id="shopTitleCanvas"></canvas>
+  </div>
 </div>
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+<!-- ── NAV ────────────────────────────────────────────── -->
+<nav class="nora-nav">
+  <a href="/collections/all" class="nora-nav__archives"><span class="nora-back-arrow">‹—</span><img src="{{ 'title_achieves.jpg' | asset_url }}" alt="archives"></a>
+  <div class="nora-nav__audio" role="button" tabindex="0" aria-label="Toggle sound">sound: <span id="audioState">off</span></div>
+</nav>
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
+<!-- ── PRODUCT ─────────────────────────────────────────── -->
+<div class="nora-product">
+
+  <!-- left: images -->
+  <div class="nora-product__images">
+    {% assign images = product.images %}
+    {% if images.size > 0 %}
+      <img
+        class="nora-product__img-main"
+        id="mainImg"
+        src="{{ images[0] | image_url: width: 1200 }}"
+        alt="{{ images[0].alt | escape }}"
+        loading="eager"
+      >
+      {% if images.size > 1 %}
+        <div class="nora-product__img-strip">
+          {% for image in images %}
+            <img
+              class="nora-product__img-thumb{% if forloop.first %} active{% endif %}"
+              src="{{ image | image_url: width: 400 }}"
+              alt="{{ image.alt | escape }}"
+              data-full="{{ image | image_url: width: 1200 }}"
+              loading="lazy"
+            >
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div style="width:100%;aspect-ratio:3/4;background:transparent;border:2px solid rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:72px;opacity:0.06;">{{ 'collection-1' | placeholder_svg_tag }}</div>
+    {% endif %}
+  </div>
+
+  <!-- right: info -->
+  <div class="nora-product__info">
+
+    <div class="nora-product__infobar">
+      <span class="nora-product__infobar-title">noraneko</span>
+    </div>
+
+    <div class="nora-product__body">
+
+      <div class="nora-product__title-bubble">
+        <h1 class="nora-product__title">{{ product.title | downcase }}</h1>
+        <p class="nora-product__price">
+          {% if product.compare_at_price > product.price %}
+            <s>{{ product.compare_at_price | money }}</s>
           {% endif %}
+          {{ product.price | money }}
+        </p>
+        {% unless product.available %}
+          <p class="nora-product__sold-label">sold out</p>
+        {% endunless %}
+      </div>
+
+      {% if product.description != blank %}
+        <hr class="nora-product__divider">
+        <div class="nora-product__desc">{{ product.description }}</div>
+      {% endif %}
+
+      <hr class="nora-product__divider">
+
+      {% form 'product', product, class: 'nora-product__form', id: 'product-form' %}
+        <input type="hidden" name="return_to" value="/checkout">
+
+        {% assign current_variant = product.selected_or_first_available_variant %}
+
+        {% if product.variants.size > 1 %}
+          <div>
+            <label class="nora-product__field-label" for="variant-select">variant</label>
+            <div class="nora-product__select-wrap">
+              <select class="nora-product__select" name="id" id="variant-select">
+                {% for variant in product.variants %}
+                  <option
+                    value="{{ variant.id }}"
+                    {% if variant == current_variant %}selected{% endif %}
+                    {% unless variant.available %}disabled{% endunless %}
+                  >
+                    {{ variant.title | downcase }}{% unless variant.available %} — sold{% endunless %}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        {% else %}
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+        {% endif %}
+
+        <input type="hidden" name="quantity" value="1">
+
+        <button
+          class="nora-product__atc"
+          type="submit"
+          id="atc-btn"
+          {% unless product.available %}disabled{% endunless %}
         >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+          {% if product.available %}add to cart{% else %}sold out{% endif %}
+        </button>
 
-    <input type="text" name="quantity" min="1" value="1">
+        <p class="nora-product__confirm" id="atc-confirm">added —›</p>
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
+      {% endform %}
+
+    </div>
+
+    <div class="nora-product__bottombar">
+      <span class="nora-product__infobar-title">noraneko</span>
+    </div>
+
+  </div>
 </div>
+
+</div><!-- /.nora-page -->
+
+<!-- ── AUDIO ───────────────────────────────────────────── -->
+<script>
+(function () {
+  var KEY   = 'bgm-state-v1';
+  var bgm   = document.getElementById('bgm');
+  var btn   = document.querySelector('.nora-nav__audio');
+  var label = document.getElementById('audioState');
+
+  bgm.loop   = true;
+  bgm.volume = 0.7;
+
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) {}
+
+  if (typeof saved.muted === 'boolean') { bgm.muted = saved.muted; } else { bgm.muted = true; }
+
+  if (typeof saved.time === 'number' && isFinite(saved.time)) {
+    var setTime = function () { try { bgm.currentTime = saved.time; } catch (_) {} };
+    if (bgm.readyState >= 1) setTime();
+    else bgm.addEventListener('loadedmetadata', setTime, { once: true });
+  }
+
+  function update() { label.textContent = bgm.muted ? 'off' : 'on'; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ time: bgm.currentTime || 0, muted: bgm.muted })); } catch (_) {}
+  }
+
+  update();
+  if (!bgm.muted) bgm.play().catch(function () {});
+  save();
+
+  function turnOn()  { bgm.muted = false; bgm.play().catch(function(){}); update(); save(); }
+  function turnOff() { bgm.muted = true; update(); save(); }
+  function toggle()  { bgm.muted ? turnOn() : turnOff(); }
+
+  btn.addEventListener('click', toggle);
+  btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') toggle(); });
+  bgm.addEventListener('timeupdate', save);
+  window.addEventListener('pagehide', save);
+  window.addEventListener('beforeunload', save);
+  document.querySelectorAll('.nora-nav a').forEach(function (a) { a.addEventListener('click', save); });
+
+  /* nav flicker */
+  function addNavFlicker(el) {
+    var t = null, on = true;
+    el.addEventListener('mouseenter', function () {
+      on = true; el.style.opacity = '0.65';
+      t = setInterval(function () { on = !on; el.style.opacity = on ? '0.65' : '0'; }, 300);
+    });
+    el.addEventListener('mouseleave', function () {
+      clearInterval(t); t = null; el.style.opacity = '0.65';
+    });
+  }
+  document.querySelectorAll('.nora-nav__audio').forEach(addNavFlicker);
+})();
+</script>
+
+<!-- ── THUMBNAIL SWITCHER ──────────────────────────────── -->
+<script>
+(function () {
+  var mainImg = document.getElementById('mainImg');
+  var thumbs  = document.querySelectorAll('.nora-product__img-thumb');
+  if (!mainImg || !thumbs.length) return;
+  thumbs.forEach(function (thumb) {
+    thumb.addEventListener('click', function () {
+      mainImg.src = thumb.dataset.full;
+      thumbs.forEach(function (t) { t.classList.remove('active'); });
+      thumb.classList.add('active');
+    });
+  });
+})();
+</script>
+
+<!-- ── TITLE CANVAS ────────────────────────────────────── -->
+<script>
+(function () {
+  var PIXEL_SCALE = 1.5;
+  var TEXT        = 'noraneko';
+  var canvas      = document.getElementById('shopTitleCanvas');
+  var ctx         = canvas.getContext('2d');
+
+  function setup() {
+    var banner = canvas.parentElement;
+    var w = window.innerWidth;
+    var h = banner.offsetHeight || 280;
+    canvas.width  = Math.ceil(w / PIXEL_SCALE);
+    canvas.height = Math.ceil(h / PIXEL_SCALE);
+  }
+
+  var KANJI    = ['野', '良', '猫'];
+  var KANJI_FS = Math.round(38 / PIXEL_SCALE);
+
+  function drawKanji() {
+    var lw = canvas.width, lh = canvas.height;
+    var kx = lw - Math.round(20 / PIXEL_SCALE);
+    var totalH = KANJI.length * KANJI_FS * 1.15;
+    var ky = Math.round((lh - totalH) / 2) + KANJI_FS;
+    ctx.save();
+    ctx.filter = 'blur(0.6px)';
+    KANJI.forEach(function (char, i) {
+      var cy = ky + i * KANJI_FS * 1.15;
+      [[-0.3, 0.3, 0.18], [0.2, 0, 0.38], [0, 0, 0.92]].forEach(function (p) {
+        ctx.font         = '400 ' + KANJI_FS + 'px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
+        ctx.textAlign    = 'right';
+        ctx.lineWidth    = 0.4;
+        ctx.strokeStyle  = 'rgba(255,255,255,' + p[2] + ')';
+        ctx.strokeText(char, kx + p[0], cy + p[1]);
+      });
+    });
+    ctx.restore();
+  }
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    setup();
+    var fs = Math.round(72 / PIXEL_SCALE);
+    ctx.font      = '400 ' + fs + 'px "Estonia", serif';
+    ctx.textAlign = 'left';
+    ctx.lineWidth = 0.4;
+    var y = Math.round(fs * 0.82);
+    ctx.save();
+    ctx.filter = 'blur(0.6px)';
+    [[-0.3, 0.3, 0.18], [0.2, 0, 0.38], [0, 0, 0.92]].forEach(function (p) {
+      ctx.strokeStyle = 'rgba(255,255,255,' + p[2] + ')';
+      ctx.strokeText(TEXT, Math.round(20 / PIXEL_SCALE) + p[0], y + p[1]);
+    });
+    ctx.restore();
+    drawKanji();
+  }
+
+  document.fonts.load('400 48px "Estonia"')
+    .then(function () { requestAnimationFrame(start); })
+    .catch(function () { requestAnimationFrame(start); });
+  setTimeout(start, 800);
+  window.addEventListener('resize', setup);
+})();
+</script>
+
+<!-- ── YARN BALL CURSOR ────────────────────────────────── -->
+<script>
+(function () {
+  var PS = 2.8;
+  var c  = document.createElement('canvas');
+  c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99998;pointer-events:none;image-rendering:pixelated;opacity:0.72;';
+  document.body.appendChild(c);
+  var ctx = c.getContext('2d');
+  function resize() { c.width=Math.ceil(window.innerWidth/PS); c.height=Math.ceil(window.innerHeight/PS); }
+  resize(); window.addEventListener('resize', resize);
+  var mx=c.width*0.5, my=c.height*0.5;
+  document.addEventListener('mousemove', function(e){ mx=e.clientX/PS; my=e.clientY/PS; });
+  var bx=mx, by=my, N=24, SEG=1.8, GRAVITY=0.055, DAMP=0.987;
+  var nodes=Array.from({length:N},function(){ return {x:mx,y:my,px:mx,py:my}; });
+  function physics(){
+    bx+=(mx-bx)*0.26; by+=(my-by)*0.26;
+    nodes[0].x=bx; nodes[0].y=by;
+    for(var i=1;i<N;i++){
+      var n=nodes[i],vx=(n.x-n.px)*DAMP,vy=(n.y-n.py)*DAMP;
+      n.px=n.x;n.py=n.y;n.x+=vx;n.y+=vy+GRAVITY;
+    }
+    for(var iter=0;iter<8;iter++){
+      for(var i=0;i<N-1;i++){
+        var a=nodes[i],b=nodes[i+1],dx=b.x-a.x,dy=b.y-a.y;
+        var d=Math.sqrt(dx*dx+dy*dy)||1e-6,f=(d-SEG)/d*0.5;
+        if(i>0){a.x+=dx*f;a.y+=dy*f;} b.x-=dx*f;b.y-=dy*f;
+      }
+    }
+  }
+  function drawBall(){
+    var r=4.2,jx=(Math.random()-0.5)*0.35,jy=(Math.random()-0.5)*0.35;
+    [[0.18,-0.3,0.3],[0.38,0.2,0],[0.92,0,0]].forEach(function(p){
+      var a=p[0],dx=p[1],dy=p[2],cx=bx+dx+jx,cy=by+dy+jy;
+      ctx.strokeStyle='rgba(255,255,255,'+a+')'; ctx.lineWidth=0.42; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+      for(var yi=-r+0.9;yi<r;yi+=1.25){
+        var hw=Math.sqrt(Math.max(0,r*r-yi*yi));
+        ctx.beginPath(); ctx.moveTo(cx-hw,cy+yi); ctx.quadraticCurveTo(cx,cy+yi+0.55,cx+hw,cy+yi); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(cx-r*0.8,cy-r*0.55); ctx.quadraticCurveTo(cx,cy+0.4,cx+r*0.8,cy+r*0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx+r*0.8,cy-r*0.55); ctx.quadraticCurveTo(cx,cy+0.4,cx-r*0.8,cy+r*0.55); ctx.stroke();
+    });
+  }
+  function drawTail(){
+    [[0.18,-0.3,0.3],[0.38,0.2,0],[0.92,0,0]].forEach(function(p){
+      var a=p[0],dx=p[1],dy=p[2];
+      ctx.strokeStyle='rgba(255,255,255,'+a+')'; ctx.lineWidth=0.36; ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.beginPath(); ctx.moveTo(nodes[0].x+dx,nodes[0].y+dy);
+      for(var i=1;i<N;i++){
+        var mx2=(nodes[i].x+nodes[i-1].x)*0.5+dx, my2=(nodes[i].y+nodes[i-1].y)*0.5+dy;
+        ctx.quadraticCurveTo(nodes[i-1].x+dx,nodes[i-1].y+dy,mx2,my2);
+      }
+      ctx.stroke();
+    });
+  }
+  function loop(){ physics(); ctx.clearRect(0,0,c.width,c.height); drawTail(); drawBall(); requestAnimationFrame(loop); }
+  loop();
+})();
+</script>
+
+<!-- ── WEIGHTED SCROLL ─────────────────────────────────────── -->
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if ('ontouchstart' in window) return;
+
+  var target  = window.scrollY;
+  var current = target;
+  var rafId   = null;
+  var EASE    = 0.09;
+
+  window.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    target += e.deltaY;
+    target = Math.max(0, Math.min(target, document.documentElement.scrollHeight - window.innerHeight));
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false });
+
+  function tick() {
+    current += (target - current) * EASE;
+    window.scrollTo(0, current);
+    if (Math.abs(target - current) > 0.5) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      window.scrollTo(0, target);
+      current = target;
+      rafId = null;
+    }
+  }
+})();
+</script>
+
+<!-- flash sync for back arrow -->
+<script>
+(function () {
+  var on = false;
+  function tick() {
+    on = !on;
+    if (on) document.body.classList.add('flash-on');
+    else    document.body.classList.remove('flash-on');
+  }
+  tick();
+  setInterval(tick, 700);
+})();
+</script>
 
 {% schema %}
 {
   "name": "t:general.product",
   "settings": [],
-  "disabled_on": {
-    "groups": ["header", "footer"]
-  }
+  "disabled_on": { "groups": ["header", "footer"] }
 }
 {% endschema %}

@@ -1,0 +1,1473 @@
+{% stylesheet %}
+
+/* =========================================================
+   00 — ROOT CONTROLS
+   ========================================================= */
+
+:root {
+  --header-top: 80px;
+  --fg-opacity: 0.65;
+  --underlay-loop: 30s;
+  --underlay-opacity: 7.0;
+  --underlay-shift-x: 0vw;
+  --tree-offset-y: 4;
+  --tree-scale: 1;
+}
+
+/* hide default Shopify header and footer on the homepage */
+#shopify-section-group-header-group,
+#shopify-section-group-footer-group,
+header:not(.site-header),
+footer {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* =========================================================
+   01 — RESET / BASE
+   ========================================================= */
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: none;
+}
+* { cursor: none !important; }
+
+/* =========================================================
+   03 — TREE CANVAS (Babylon)
+   ========================================================= */
+
+#renderCanvas {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  display: block !important;
+  z-index: 1100000 !important;
+  opacity: 0.48;
+  pointer-events: none !important;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+
+.tree-hitbox {
+  position: fixed;
+  top: 30vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38%;
+  max-width: 440px;
+  height: 42vh;
+  z-index: 3;
+}
+
+/* =========================================================
+   04 — TITLE
+   ========================================================= */
+
+#titleCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1150000;
+  pointer-events: none;
+  opacity: 0.55;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: blur(0.6px);
+}
+
+@media (max-width: 480px) {
+  :root { --header-top: 18px; }
+}
+
+/* =========================================================
+   05 — NAV
+   ========================================================= */
+
+.noraneko-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 88px;
+  padding: 0 10% 0 10%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  color: #fff;
+  opacity: var(--fg-opacity);
+}
+
+.noraneko-nav__brand {
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  font-weight: 400;
+}
+
+.noraneko-nav__links {
+  display: flex;
+  gap: 40px;
+}
+
+.noraneko-nav a {
+  font-family: "Estonia", serif;
+  font-size: 38px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.85;
+  filter: blur(0.6px);
+  transition: opacity 120ms ease;
+}
+
+.noraneko-nav a:hover { opacity: 1; }
+
+@media (max-width: 640px) {
+  .noraneko-nav {
+    height: 52px;
+    padding: 0 14px;
+  }
+  .noraneko-nav a {
+    font-size: 20px;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* =========================================================
+   07 — HANDWRITING
+   ========================================================= */
+
+.handwriting {
+  position: fixed;
+  left: 275px;
+  top: 80px;
+  bottom: 40px;
+  width: 320px;
+  z-index: 10;
+  pointer-events: none;
+  isolation: isolate;
+  transform: translateZ(0);
+  will-change: transform;
+  opacity: 0.7;
+}
+
+.handwriting__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hw {
+  font-family: "Estonia", serif;
+  font-size: 45px;
+  fill: transparent;
+  stroke: rgba(255,255,255,0.92);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: none;
+  shape-rendering: geometricPrecision;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation:
+    draw 40s ease-in-out forwards,
+    fill 10s ease-in forwards;
+  animation-delay:
+    var(--d, 0s),
+    calc(var(--d, 0s) + 32s);
+}
+
+.handwriting__svg { position: relative; z-index: 1; }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fill { to { fill: rgba(255,255,255,.18); } }
+
+.handwriting__svg .hw:nth-of-type(1) { --d: 0s; }
+.handwriting__svg .hw:nth-of-type(2) { --d: 1s; }
+.handwriting__svg .hw:nth-of-type(3) { --d: 2s; }
+.handwriting__svg .hw:nth-of-type(4) { --d: 3s; }
+.handwriting__svg .hw:nth-of-type(5) { --d: 4s; }
+.handwriting__svg .hw:nth-of-type(6) { --d: 5s; }
+.handwriting__svg .hw:nth-of-type(7) { --d: 6s; }
+.handwriting__svg .hw:nth-of-type(8) { --d: 7s; }
+
+/* =========================================================
+   UNDERLAY — commented out, replaced by backdrop video
+   to restore: uncomment this block + the HTML below
+   ========================================================= */
+/*
+:root {
+  --splatA: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='black'/%3E%3Cpath fill='white' d='M86 18c12 8 9 22 22 28 10 5 23-2 30 8 7 11-7 19-2 30 6 12 23 9 27 21 5 14-12 21-14 34-2 14 12 22 5 33-9 14-26 1-41 8-12 6-12 22-26 25-15 3-18-16-31-18-14-2-24 13-35 6-14-9-1-26-8-41-6-12-23-12-25-26-3-15 16-18 18-31 2-14-13-24-6-35 8-13 23-2 34-14 10-10 7-26 18-33z'/%3E%3Ccircle cx='34' cy='68' r='10' fill='white'/%3E%3Ccircle cx='160' cy='52' r='8' fill='white'/%3E%3Ccircle cx='152' cy='162' r='12' fill='white'/%3E%3Ccircle cx='44' cy='152' r='7' fill='white'/%3E%3Ccircle cx='112' cy='176' r='6' fill='white'/%3E%3Ccircle cx='176' cy='108' r='5' fill='white'/%3E%3C/svg%3E");
+  --splatB: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='black'/%3E%3Cpath fill='white' d='M100 20c18 0 22 16 36 20 13 4 28-6 36 6 9 14-12 22-10 36 2 14 20 18 18 33-2 16-22 14-29 27-7 12 6 28-7 36-14 9-22-12-36-10-14 2-18 20-33 18-16-2-14-22-27-29-12-7-28 6-36-7-9-14 12-22 10-36-2-14-20-18-18-33 2-16 22-14 29-27 7-12-6-28 7-36 14-9 22 12 36 10 14-2 18-20 33-18z'/%3E%3Ccircle cx='22' cy='110' r='8' fill='white'/%3E%3Ccircle cx='178' cy='94' r='9' fill='white'/%3E%3Ccircle cx='56' cy='34' r='7' fill='white'/%3E%3Ccircle cx='150' cy='30' r='6' fill='white'/%3E%3Ccircle cx='40' cy='176' r='10' fill='white'/%3E%3Ccircle cx='168' cy='168' r='6' fill='white'/%3E%3C/svg%3E");
+  --underlay-base-opacity: 0.26;
+}
+
+.underlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.underlay__window {
+  position: absolute;
+  inset: 0;
+}
+
+@keyframes splatMask {
+  0%   { -webkit-mask-size: 1% 1%;     mask-size: 1% 1%;     -webkit-mask-position: 49% 52%; mask-position: 49% 52%; }
+  4%   { -webkit-mask-size: 16% 16%;   mask-size: 16% 16%;   -webkit-mask-position: 52% 48%; mask-position: 52% 48%; }
+  8%   { -webkit-mask-size: 68% 68%;   mask-size: 68% 68%;   -webkit-mask-position: 48% 53%; mask-position: 48% 53%; }
+  12%  { -webkit-mask-size: 220% 220%; mask-size: 220% 220%; -webkit-mask-position: 51% 49%; mask-position: 51% 49%; }
+  18%  { -webkit-mask-size: 170% 170%; mask-size: 170% 170%; -webkit-mask-position: 50% 50%; mask-position: 50% 50%; }
+  100% { -webkit-mask-size: 170% 170%; mask-size: 170% 170%; -webkit-mask-position: 50% 50%; mask-position: 50% 50%; }
+}
+
+@keyframes underlayLife {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) translate3d(var(--tx, 0vw), var(--ty, 0vh), 0) rotate(calc(var(--r, 0deg) - 7deg)) scale(calc(var(--s, 0.9) * 0.86));
+    filter: blur(1.8px) contrast(1.14) saturate(1.22);
+  }
+  6% {
+    opacity: var(--u, 0.20);
+    transform: translate3d(-50%, -50%, 0) translate3d(var(--tx, 0vw), var(--ty, 0vh), 0) rotate(var(--r, 0deg)) scale(calc(var(--s, 0.9) * 1.10));
+    filter: blur(0.75px) contrast(1.42) saturate(1.55);
+  }
+  14% {
+    opacity: var(--u, 0.20);
+    transform: translate3d(-50%, -50%, 0) translate3d(var(--tx, 0vw), var(--ty, 0vh), 0) rotate(var(--r, 0deg)) scale(var(--s, 0.9));
+    filter: blur(0.40px) contrast(1.24) saturate(1.32);
+  }
+  38% { opacity: var(--u, 0.20); }
+  75% {
+    opacity: calc(var(--u, 0.20) * 0.90);
+    transform: translate3d(-50%, -50%, 0) translate3d(calc(var(--tx, 0vw) + var(--dx, 0px)), calc(var(--ty, 0vh) + var(--dy, 0px)), 0) rotate(var(--r, 0deg)) scale(var(--s, 0.9));
+    filter: blur(0.50px) contrast(1.18) saturate(1.26);
+  }
+  92% {
+    opacity: 0;
+    filter: blur(1.4px) contrast(1.06) saturate(1.10);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) translate3d(var(--tx, 0vw), var(--ty, 0vh), 0) rotate(var(--r, 0deg)) scale(var(--s, 0.9));
+    filter: blur(1.8px) contrast(1.10) saturate(1.18);
+  }
+}
+
+@keyframes underlaySpin {
+  from { rotate: 0deg; }
+  to   { rotate: calc(360deg * var(--dir, 1)); }
+}
+
+.underlay__img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140vmax;
+  height: 140vmax;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  --splat: var(--splatA);
+  -webkit-mask-image: var(--splat);
+  mask-image: var(--splat);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 50% 50%;
+  mask-position: 50% 50%;
+  -webkit-mask-size: 1% 1%;
+  mask-size: 1% 1%;
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+  opacity: 0;
+  --u: 0.20;
+  --lifeDur: 31s;
+  --delay: 0s;
+  --tx: 0vw; --ty: 0vh;
+  --dx: 0px; --dy: 0px;
+  --s: 0.9;  --r: 0deg;
+  --dir: 1;
+  --rotDur: 360s;
+  animation:
+    underlayLife var(--lifeDur) linear infinite,
+    underlaySpin var(--rotDur) linear infinite,
+    splatMask var(--lifeDur) steps(9, end) infinite;
+  animation-delay: var(--delay), 0s, var(--delay);
+  will-change: transform, opacity, filter, -webkit-mask-size, -webkit-mask-position;
+  backface-visibility: hidden;
+}
+
+.underlay__img:nth-child(even) { --splat: var(--splatB); }
+
+.underlay__img:nth-child(1) { --u: calc(var(--underlay-base-opacity) * 1.05); --tx:-12vw; --ty:-8vh; --dx:220px; --dy:-180px; --s:.92; --r:-2deg; --ox:30%; --oy:32%; --dir:1; --rotDur:240s; --lifeDur: 29s; --delay:-2s; }
+.underlay__img:nth-child(2) { --u: calc(var(--underlay-base-opacity) * 0.98); --tx:16vw; --ty:-10vh; --dx:-240px; --dy:200px; --s:.88; --r:3deg; --ox:72%; --oy:28%; --dir:-1; --rotDur:360s; --lifeDur: 33s; --delay:-9s; }
+.underlay__img:nth-child(3) { --u: calc(var(--underlay-base-opacity) * 0.92); --tx:-6vw; --ty:14vh; --dx:180px; --dy:260px; --s:.86; --r:1deg; --ox:40%; --oy:78%; --dir:1; --rotDur:300s; --lifeDur: 26s; --delay:-14s; }
+.underlay__img:nth-child(4) { --u: calc(var(--underlay-base-opacity) * 0.86); --tx:20vw; --ty:10vh; --dx:-260px; --dy:-200px; --s:.84; --r:-4deg; --ox:86%; --oy:54%; --dir:-1; --rotDur:480s; --lifeDur: 37s; --delay:-6s; }
+.underlay__img:nth-child(5) { --u: calc(var(--underlay-base-opacity) * 0.78); --tx:2vw; --ty:0vh; --dx:210px; --dy:-170px; --s:.78; --r:-1deg; --ox:52%; --oy:52%; --dir:1; --rotDur:380s; --lifeDur: 24s; --delay:-18s; }
+.underlay__img:nth-child(6) { --u: calc(var(--underlay-base-opacity) * 0.70); --tx:-18vw; --ty:18vh; --dx:-220px; --dy:190px; --s:.82; --r:4deg; --ox:18%; --oy:72%; --dir:-1; --rotDur:520s; --lifeDur: 41s; --delay:-11s; }
+.underlay__img:nth-child(7) { --u: calc(var(--underlay-base-opacity) * 0.62); --tx:10vw; --ty:22vh; --dx:170px; --dy:-260px; --s:.80; --r:-2deg; --ox:64%; --oy:86%; --dir:1; --rotDur:460s; --lifeDur: 21s; --delay:-4s; }
+*/
+/* ── END UNDERLAY ── */
+
+/* =========================================================
+   AUDIO TOGGLE
+   ========================================================= */
+
+.audio-toggle {
+  position: fixed;
+  top: 28px;
+  left: 10%;
+  z-index: 9999;
+  pointer-events: auto;
+  font-family: "Estonia", serif;
+  font-size: 38px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: #fff;
+  opacity: var(--fg-opacity);
+  filter: blur(0.6px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.underlay {
+  pointer-events: none;
+}
+
+.handwriting {
+  position: fixed;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.handwriting__svg { pointer-events: auto; }
+.hw-link, .hw-link text { pointer-events: auto; cursor: pointer; }
+.handwriting__svg a { cursor: pointer; }
+.handwriting__svg a:hover text { text-decoration: underline; }
+
+/* =========================================================
+   OPEN MAP BUTTON
+   ========================================================= */
+
+.open-map-btn {
+  position: fixed;
+  left: 334px;
+  top: 680px;
+  transform: translateX(-50%);
+  z-index: 99999;
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.15em;
+  text-transform: lowercase;
+  font-weight: 400;
+  opacity: 70%;
+  user-select: none;
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* =========================================================
+   JAPANESE POEM — PIXEL CANVAS (matches tree pipeline)
+   ========================================================= */
+
+#poemCanvasStatic,
+#poemCanvasActive {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  opacity: 0.65;
+}
+#poemCanvasStatic { z-index: 10; }
+#poemCanvasActive { z-index: 11; }
+
+#kanjiCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  opacity: 0.65;
+  z-index: 99999;
+  filter: blur(0.6px);
+}
+
+/* =========================================================
+   ENTER CTA
+   ========================================================= */
+
+/* flash states driven by JS .flash-on class — keeps all elements in perfect sync */
+
+.enter-cta {
+  position: fixed;
+  bottom: 14vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: "Estonia", serif;
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: #fff;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: var(--fg-opacity);
+  filter: blur(0.6px);
+}
+
+.enter-arrow {
+  opacity: 0;
+}
+
+body.flash-on .enter-arrow {
+  opacity: 0.65;
+}
+
+#roseWrap {
+  position: fixed;
+  bottom: 10vh;
+  right: 10%;
+  z-index: 10;
+  display: inline-block;
+}
+
+#roseWrap::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 40px;
+  right: 54px;
+  border: 2px solid rgba(255,255,255,0.18);
+  pointer-events: none;
+  opacity: 0;
+}
+
+body.flash-on #roseWrap::before {
+  opacity: 1;
+}
+
+#roseWrap.snap-back {
+  /* snap-back is JS-driven at low frame rate — no CSS transition */
+}
+
+@keyframes nora-rose-expand {
+  0%   { transform: scale(1); }
+  34%  { transform: scale(3); }
+  67%  { transform: scale(7); }
+  100% { transform: scale(18); }
+}
+
+body.loading #roseWrap.rose-explode {
+  opacity: 1 !important;
+}
+
+body.loading #roseWrap.rose-explode::before {
+  animation: nora-rose-expand 750ms steps(3, end) forwards !important;
+}
+
+#roseImg.rose-drop {
+  opacity: 1 !important;
+  animation: none !important;
+}
+
+#roseImg {
+  display: block;
+  width: 185px;
+  cursor: grab;
+  user-select: none;
+  filter: blur(1.2px) drop-shadow(0 4px 24px rgba(0,0,0,0.6));
+  opacity: 0.48;
+}
+
+#roseImg.dragging {
+  cursor: grabbing;
+  opacity: 1 !important;
+  animation: none;
+}
+
+#roseImg:hover {
+  animation: none;
+  opacity: 1 !important;
+}
+
+#roseImg.snap-back {
+  transition: opacity 0.7s ease;
+}
+
+/* =========================================================
+   LOADING SEQUENCE
+   ========================================================= */
+
+/* everything except kanji is invisible during load */
+body.loading .noraneko-nav,
+body.loading .audio-toggle,
+body.loading .enter-cta,
+body.loading #roseWrap,
+body.loading .nora-frame,
+body.loading #poemCanvasStatic,
+body.loading #poemCanvasActive,
+body.loading .nora-backdrop {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+
+/* flash class has no effect during loading since body.loading hides these anyway */
+
+/* page frame — same border treatment as products page */
+.nora-frame { display: none; }
+
+.noraneko-nav,
+.audio-toggle,
+.enter-cta,
+#roseWrap,
+.nora-frame,
+#poemCanvasStatic,
+#poemCanvasActive,
+.nora-backdrop {
+  transition: opacity 0.7s ease;
+}
+
+#titleCanvas {
+  transition: none;
+}
+
+/* ── BACKDROP VIDEO ──────────────────────────────────────── */
+.nora-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nora-backdrop video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(1.3) contrast(1.08) saturate(1.15);
+}
+
+{% endstylesheet %}
+
+<style>
+  /* rose-side arrow — fixed, floats just above "will open" end of message */
+  #nora-arrow-rose {
+    position: fixed;
+    bottom: calc(14vh - 4px);
+    left: 67%;
+    z-index: 3;
+    height: 140px;
+    opacity: 0;
+    filter: invert(1) blur(0.6px);
+    pointer-events: none;
+    transform: rotate(90deg);
+    transition: none;
+  }
+  body.flash-on #nora-arrow-rose { opacity: 0.65; filter: invert(1) blur(0.6px); }
+  body.dragging-rose #nora-arrow-rose { opacity: 0 !important; }
+  body.loading #nora-arrow-rose { opacity: 0 !important; }
+
+  /* tree-side arrow — left of tree, flashes only while dragging */
+  #nora-arrow-tree {
+    position: fixed;
+    top: 51vh;
+    left: calc(50% - 21%);
+    z-index: 3;
+    height: 140px;
+    opacity: 0;
+    filter: invert(1) blur(0.6px);
+    pointer-events: none;
+    transform: rotate(90deg);
+    transition: none;
+  }
+  body.dragging-rose.flash-on #nora-arrow-tree { opacity: 0.65; filter: invert(1) blur(0.6px); }
+  body.loading #nora-arrow-tree { opacity: 0 !important; }
+</style>
+
+<!-- hide UI immediately before anything paints -->
+<script>document.body.classList.add('loading');</script>
+
+<!-- kanji stutter cover: slides down first, revealing kanji drawing underneath -->
+<script>
+(function () {
+  /* shared flags — reveal() fires only when BOTH kanji is done AND this cover is done */
+  window.__noraKanjiDone  = false;
+  window.__noraTryReveal  = function () {
+    if (window.__noraKanjiDone) setTimeout(window.__noraReveal, 1650);
+  };
+
+  var KANJI_COVER_DUR = 5500;
+
+  var cov = document.createElement('div');
+  cov.style.cssText = 'position:fixed;top:0;left:0;right:0;height:100vh;background:#000;z-index:1000000;pointer-events:none;';
+  document.body.appendChild(cov);
+
+  var covStyle = document.createElement('style');
+  covStyle.textContent = '@keyframes nora-kanji-cover{' +
+    '0%{transform:translateY(0%);animation-timing-function:steps(1,end)}' +
+    '2%{transform:translateY(2.5%);animation-timing-function:steps(1,end)}' +
+    '4%{transform:translateY(5%);animation-timing-function:steps(1,end)}' +
+    '6%{transform:translateY(8%);animation-timing-function:steps(1,end)}' +
+    '8%{transform:translateY(11%);animation-timing-function:steps(1,end)}' +
+    '10%{transform:translateY(14%);animation-timing-function:steps(1,end)}' +
+    '12%{transform:translateY(16%);animation-timing-function:steps(1,end)}' +
+    '14%{transform:translateY(19%);animation-timing-function:steps(1,end)}' +
+    '16%{transform:translateY(22%);animation-timing-function:steps(1,end)}' +
+    '18%{transform:translateY(25%);animation-timing-function:steps(1,end)}' +
+    '20%{transform:translateY(28%);animation-timing-function:steps(1,end)}' +
+    '22%{transform:translateY(31%);animation-timing-function:steps(1,end)}' +
+    '24%{transform:translateY(33.5%);animation-timing-function:steps(1,end)}' +
+    '26%{transform:translateY(36%);animation-timing-function:steps(1,end)}' +
+    '28%{transform:translateY(39%);animation-timing-function:steps(1,end)}' +
+    '30%{transform:translateY(42%);animation-timing-function:steps(1,end)}' +
+    '32%{transform:translateY(44.5%);animation-timing-function:steps(1,end)}' +
+    '34%{transform:translateY(47%);animation-timing-function:steps(1,end)}' +
+    '36%{transform:translateY(50%);animation-timing-function:steps(1,end)}' +
+    '38%{transform:translateY(52.5%);animation-timing-function:steps(1,end)}' +
+    '40%{transform:translateY(55%);animation-timing-function:steps(1,end)}' +
+    '42%{transform:translateY(57.5%);animation-timing-function:steps(1,end)}' +
+    '44%{transform:translateY(60%);animation-timing-function:steps(1,end)}' +
+    '46%{transform:translateY(62.5%);animation-timing-function:steps(1,end)}' +
+    '48%{transform:translateY(65%);animation-timing-function:steps(1,end)}' +
+    '50%{transform:translateY(67.5%);animation-timing-function:steps(1,end)}' +
+    '52%{transform:translateY(70%);animation-timing-function:steps(1,end)}' +
+    '54%{transform:translateY(72.5%);animation-timing-function:steps(1,end)}' +
+    '56%{transform:translateY(75%);animation-timing-function:steps(1,end)}' +
+    '58%{transform:translateY(77%);animation-timing-function:steps(1,end)}' +
+    '60%{transform:translateY(79%);animation-timing-function:steps(1,end)}' +
+    '62%{transform:translateY(81%);animation-timing-function:steps(1,end)}' +
+    '65%{transform:translateY(84%);animation-timing-function:steps(1,end)}' +
+    '68%{transform:translateY(86.5%);animation-timing-function:steps(1,end)}' +
+    '71%{transform:translateY(88.5%);animation-timing-function:steps(1,end)}' +
+    '74%{transform:translateY(90.5%);animation-timing-function:steps(1,end)}' +
+    '77%{transform:translateY(92%);animation-timing-function:steps(1,end)}' +
+    '80%{transform:translateY(93.5%);animation-timing-function:steps(1,end)}' +
+    '83%{transform:translateY(95%);animation-timing-function:steps(1,end)}' +
+    '86%{transform:translateY(96.5%);animation-timing-function:steps(1,end)}' +
+    '89%{transform:translateY(97.5%);animation-timing-function:steps(1,end)}' +
+    '92%{transform:translateY(98.5%);animation-timing-function:steps(1,end)}' +
+    '95%{transform:translateY(99.5%);animation-timing-function:steps(1,end)}' +
+    '98%{transform:translateY(99.8%);animation-timing-function:steps(1,end)}' +
+    '100%{transform:translateY(100%)}}';
+  document.head.appendChild(covStyle);
+
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      cov.style.animation = 'nora-kanji-cover ' + KANJI_COVER_DUR + 'ms linear forwards';
+      setTimeout(function () {
+        cov.remove();
+        covStyle.remove();
+      }, KANJI_COVER_DUR);
+    });
+  });
+})();
+</script>
+
+<!-- Babylon.js -->
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+
+<!-- Estonia font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Estonia&display=swap" rel="stylesheet">
+
+
+<audio id="bgm" src="{{ 'apocalypse.mp3' | asset_url }}" preload="auto" loop playsinline></audio>
+
+<div class="audio-toggle" role="button" tabindex="0" aria-label="Toggle sound">sound: <span class="audio-toggle__state">off</span></div>
+
+<script src="{{ 'animations.js' | asset_url }}"></script>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     BACKDROP VIDEO (replaces underlay — uncomment below to restore original)
+     ═══════════════════════════════════════════════════════ -->
+<div class="nora-backdrop" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="{{ 'backdrop_trimmed.mp4' | asset_url }}" type="video/mp4">
+  </video>
+</div>
+
+<!--
+<div class="underlay" aria-hidden="true">
+  <div class="underlay__window">
+    <img class="underlay__img" src="{{ 'herbarium1.png' | asset_url }}" alt="">
+    <img class="underlay__img" src="{{ 'herbarium2.png' | asset_url }}" alt="">
+    <img class="underlay__img" src="{{ 'herbarium3.png' | asset_url }}" alt="">
+    <img class="underlay__img" src="{{ 'herbarium4.png' | asset_url }}" alt="">
+    <img class="underlay__img" src="{{ 'herbarium5.png' | asset_url }}" alt="">
+    <img class="underlay__img" src="{{ 'herbarium6.png' | asset_url }}" alt="">
+    <img class="underlay__img" src="{{ 'herbarium7.png' | asset_url }}" alt="">
+  </div>
+</div>
+-->
+
+<canvas id="poemCanvasStatic"></canvas>
+<canvas id="poemCanvasActive"></canvas>
+<canvas id="kanjiCanvas"></canvas>
+
+<nav class="noraneko-nav">
+  <a class="noraneko-nav__brand" href="/"></a>
+  <div class="noraneko-nav__links">
+    <a href="https://www.instagram.com/noranekoarchive/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://duality-terrarium.live" target="_blank" rel="noopener">duality-terrarium.live</a>
+  </div>
+</nav>
+
+<canvas id="titleCanvas"></canvas>
+
+<div class="nora-frame"></div>
+<canvas id="renderCanvas"></canvas>
+<div class="tree-hitbox" aria-label="Enter shop"></div>
+<div class="enter-cta">plant an orchid under the cedar tree, and the doors to the noraneko archives will open</div>
+<img id="nora-arrow-rose" src="{{ 'arrow.png' | asset_url }}" alt="">
+<img id="nora-arrow-tree" src="{{ 'arrow.png' | asset_url }}" alt="">
+<div id="roseWrap">
+  <img id="roseImg" src="{{ 'herbarium7.png' | asset_url }}" alt="rose" draggable="false">
+</div>
+
+<script src="{{ 'treeScene.js' | asset_url }}"></script>
+<script>
+(function () {
+  const tree     = document.getElementById('renderCanvas');
+  const hitbox   = document.querySelector('.tree-hitbox');
+  const title    = document.getElementById('titleCanvas');
+  const rose     = document.getElementById('roseImg');
+  const roseWrap = document.getElementById('roseWrap');
+
+  /* ── tree glow when rose hovers over it ── */
+  function treeHighlight(on) {
+    tree.style.transition  = 'none';
+    tree.style.opacity     = on ? '1' : '0.48';
+    title.style.transition = 'none';
+    title.style.opacity    = on ? '1' : '0.55';
+  }
+
+  /* ── drag state ── */
+  var dragging  = false;
+  var originX   = 0, originY = 0;   /* fixed origin (bottom-right) */
+  var offsetX   = 0, offsetY = 0;   /* cursor offset within rose */
+
+  function getOrigin() {
+    var r = rose.getBoundingClientRect();
+    return { x: r.left, y: r.top };
+  }
+
+  function isOverTree(cx, cy) {
+    var h = hitbox.getBoundingClientRect();
+    return cx >= h.left && cx <= h.right && cy >= h.top && cy <= h.bottom;
+  }
+
+  /* click sound — lo-fi degraded, starts at 2.75s, plays once */
+  var _clickCtx = null;
+  var _clickBuf = null;
+  (function () {
+    var url = "{{ 'click.mp3' | asset_url }}";
+    _clickCtx = new (window.AudioContext || window.webkitAudioContext)();
+    fetch(url).then(function(r){ return r.arrayBuffer(); })
+      .then(function(ab){ return _clickCtx.decodeAudioData(ab); })
+      .then(function(buf){ _clickBuf = buf; })
+      .catch(function(){});
+  })();
+
+  function makeDistortionCurve(amount) {
+    var n = 256, curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = (i * 2) / n - 1;
+      curve[i] = ((Math.PI + amount) * x) / (Math.PI + amount * Math.abs(x));
+    }
+    return curve;
+  }
+
+  function playClick() {
+    if (!_clickCtx || !_clickBuf) return;
+    if (_clickCtx.state === 'suspended') _clickCtx.resume();
+    var src = _clickCtx.createBufferSource();
+    src.buffer = _clickBuf;
+
+    /* lo-fi chain: highpass → lowpass → bitcrusher → overdrive → gain */
+    var hp = _clickCtx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 180;
+
+    var lp = _clickCtx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 3800; lp.Q.value = 0.7;
+
+    /* bitcrusher — reduced bit depth + sample rate */
+    var bitDepth  = 6;       /* lower = crunchier */
+    var normFreq  = 0.18;    /* lower = more sample-rate reduction */
+    var phaser = 0, last = 0;
+    var crusher = _clickCtx.createScriptProcessor(4096, 1, 1);
+    crusher.onaudioprocess = function (e) {
+      var inp = e.inputBuffer.getChannelData(0);
+      var out = e.outputBuffer.getChannelData(0);
+      var step = Math.pow(2, bitDepth);
+      for (var i = 0; i < inp.length; i++) {
+        phaser += normFreq;
+        if (phaser >= 1.0) { phaser -= 1.0; last = Math.round(inp[i] * step) / step; }
+        out[i] = last;
+      }
+    };
+
+    var shaper = _clickCtx.createWaveShaper();
+    shaper.curve = makeDistortionCurve(28);
+    shaper.oversample = '2x';
+
+    var gain = _clickCtx.createGain();
+    gain.gain.value = 0.72;
+
+    src.connect(hp); hp.connect(lp); lp.connect(crusher); crusher.connect(shaper); shaper.connect(gain); gain.connect(_clickCtx.destination);
+    src.start(0, 2.75);
+  }
+
+  rose.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    playClick();
+    roseWrap.style.removeProperty('transition');
+    var r  = roseWrap.getBoundingClientRect();
+    originX = r.left;
+    originY = r.top;
+    offsetX = e.clientX - r.left;
+    offsetY = e.clientY - r.top;
+
+    dragging = true;
+    rose.classList.add('dragging');
+    document.body.classList.add('dragging-rose');
+    /* switch to absolute positioning so we can move it freely */
+    roseWrap.style.position = 'fixed';
+    roseWrap.style.right    = 'auto';
+    roseWrap.style.bottom   = 'auto';
+    roseWrap.style.left     = r.left + 'px';
+    roseWrap.style.top      = r.top  + 'px';
+  });
+
+  var lastDragTick = 0;
+  document.addEventListener('mousemove', function (e) {
+    if (!dragging) return;
+    var now = performance.now();
+    if (now - lastDragTick < 167) return; /* ~6 fps */
+    lastDragTick = now;
+    roseWrap.style.left = (e.clientX - offsetX) + 'px';
+    roseWrap.style.top  = (e.clientY - offsetY) + 'px';
+    treeHighlight(isOverTree(e.clientX, e.clientY));
+  });
+
+  document.addEventListener('mouseup', function (e) {
+    if (!dragging) return;
+    dragging = false;
+    rose.classList.remove('dragging');
+    document.body.classList.remove('dragging-rose');
+
+    if (isOverTree(e.clientX, e.clientY)) {
+      playClick();
+      /* lock rose at full opacity + start box expansion */
+      rose.classList.add('rose-drop');
+      roseWrap.classList.add('rose-explode');
+
+      /* fade everything else */
+      document.body.classList.add('loading');
+      sessionStorage.setItem('nora-from-home', '1');
+
+      /* snapshot the scene so the tree is visible during items-page stutter */
+      try {
+        var treeC  = document.getElementById('renderCanvas');
+        var titleC = document.getElementById('titleCanvas');
+        var snap   = document.createElement('canvas');
+        snap.width  = window.innerWidth;
+        snap.height = window.innerHeight;
+        var sCtx = snap.getContext('2d');
+        if (treeC)  sCtx.drawImage(treeC,  0, 0, snap.width, snap.height);
+        if (titleC) { sCtx.globalAlpha = 0.35; sCtx.drawImage(titleC, 0, 0, snap.width, snap.height); sCtx.globalAlpha = 1; }
+        sessionStorage.setItem('nora-scene-snap', snap.toDataURL('image/jpeg', 0.55));
+      } catch (_) {}
+
+      /* on rose-drop: if sound off → prime state for collection page but don't play yet (avoids cut) */
+      try {
+        var bgmEl = document.getElementById('bgm');
+        if (bgmEl && bgmEl.muted) {
+          bgmEl.currentTime = 0;
+          bgmEl.muted = false;
+          /* no play() here — pagehide saves {time:0, muted:false}, collection page starts it */
+        }
+      } catch (_) {}
+
+      /* wait for box to expand through 3 stages then navigate */
+      setTimeout(function () { window.location.href = '/collections/all'; }, 750);
+      return;
+    }
+
+    /* snap back — stepped at ~6 fps so it's as choppy as the drag */
+    rose.classList.add('snap-back');
+    roseWrap.classList.add('snap-back');
+    treeHighlight(false);
+
+    var snapFromX = parseFloat(roseWrap.style.left) || originX;
+    var snapFromY = parseFloat(roseWrap.style.top)  || originY;
+    var SNAP_STEPS = 5, snapStep = 0;
+    var snapTimer = setInterval(function () {
+      snapStep++;
+      var t = snapStep / SNAP_STEPS;
+      roseWrap.style.left = (snapFromX + (originX - snapFromX) * t) + 'px';
+      roseWrap.style.top  = (snapFromY + (originY - snapFromY) * t) + 'px';
+      if (snapStep >= SNAP_STEPS) {
+        clearInterval(snapTimer);
+        rose.classList.remove('snap-back');
+        roseWrap.classList.remove('snap-back');
+        roseWrap.style.position = 'fixed';
+        roseWrap.style.right    = '10%';
+        roseWrap.style.bottom   = '10vh';
+        roseWrap.style.left     = '';
+        roseWrap.style.top      = '';
+      }
+    }, 167);
+  });
+})();
+</script>
+
+<!-- poem: two-canvas per-kanji animation — static layer + active layer -->
+<script>
+(function () {
+  // 1.5 instead of 2.8 — same grain feel but text has enough detail to read
+  const PIXEL_SCALE = 1.5;
+
+  const sCanvas = document.getElementById('poemCanvasStatic');
+  const aCanvas = document.getElementById('poemCanvasActive');
+  const sCtx    = sCanvas.getContext('2d');
+  const aCtx    = aCanvas.getContext('2d');
+
+  const columns = [
+    '幽玄界の深淵の極限で、',
+    '形なき漂う天霧のような',
+    '儚き哀愁が囁いてきた',
+    '幽かな余韻に溶け込むにつれ、',
+    '未練から恋焦がれに酔いしれてゆく',
+    '幽閉された煉獄の闇から、',
+    '守護天使が守護戦士に生まれ変わり',
+    '幽光に、慈しみ深く守られながら、',
+    '桃源郷へと導かれていた'
+  ];
+
+  const FS        = 14;
+  const COL_GAP   = 17;
+  const CHAR_TIME = 0.7;
+  const COL_DELAY = 2.5;
+
+  const maxLen  = Math.max(...columns.map(c => c.length));
+  const DONE_AT = (columns.length - 1) * COL_DELAY + maxLen * CHAR_TIME + CHAR_TIME;
+
+  let startTime = null;
+  let rafId     = null;
+  const settled = new Set(); // "ci-ki" keys for chars committed to static canvas
+
+  function setup() {
+    const lw = Math.ceil(window.innerWidth  / PIXEL_SCALE);
+    const lh = Math.ceil(window.innerHeight / PIXEL_SCALE);
+    sCanvas.width = aCanvas.width  = lw;
+    sCanvas.height = aCanvas.height = lh;
+  }
+
+  function applyCtxDefaults(ctx) {
+    ctx.font      = `400 ${FS}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 0.4;
+  }
+
+  // 3-pass bleed matching the tree's inkMain / bleed1 / bleed2
+  function drawKanji(ctx, char, x, y, progress) {
+    const bx = x - FS * 0.65;
+    const bw = FS * 1.3;
+    const bh = FS * Math.min(progress, 1);
+
+    ctx.save(); ctx.beginPath(); ctx.rect(bx - 0.3, y + 0.3, bw, bh); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.strokeText(char, x - 0.3, y + FS * 0.88 + 0.3);
+    ctx.restore();
+
+    ctx.save(); ctx.beginPath(); ctx.rect(bx + 0.2, y, bw, bh); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+    ctx.strokeText(char, x + 0.2, y + FS * 0.88);
+    ctx.restore();
+
+    ctx.save(); ctx.beginPath(); ctx.rect(bx, y, bw, bh); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeText(char, x, y + FS * 0.88);
+    ctx.restore();
+  }
+
+  function render(ts) {
+    if (!startTime) startTime = ts;
+    const elapsed = (ts - startTime) / 1000;
+
+    const lw      = sCanvas.width;
+    const lh      = sCanvas.height;
+    const rightPad = Math.round(lw * 0.12);
+    const startY   = Math.round(lh * 0.12);
+
+    applyCtxDefaults(sCtx);
+    applyCtxDefaults(aCtx);
+    aCtx.clearRect(0, 0, lw, lh); // only wipe the active layer
+
+    columns.forEach((col, ci) => {
+      const colT = elapsed - ci * COL_DELAY;
+      if (colT <= 0) return;
+      const x = lw - rightPad - ci * COL_GAP;
+
+      for (let ki = 0; ki < col.length; ki++) {
+        const key      = `${ci}-${ki}`;
+        const progress = (colT - ki * CHAR_TIME) / CHAR_TIME;
+
+        if (settled.has(key)) continue; // already burned into static layer
+
+        if (progress >= 1) {
+          drawKanji(sCtx, col[ki], x, startY + ki * FS, 1);
+          settled.add(key); // commit to static, never redraw
+        } else if (progress > 0) {
+          drawKanji(aCtx, col[ki], x, startY + ki * FS, progress); // live frame
+        }
+      }
+    });
+
+    rafId = elapsed < DONE_AT ? requestAnimationFrame(render) : null;
+  }
+
+  function start() {
+    settled.clear();
+    setup();
+    sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+    if (rafId) cancelAnimationFrame(rafId);
+    startTime = null;
+    document.fonts.ready.then(() => { rafId = requestAnimationFrame(render); });
+  }
+
+  window.addEventListener('resize', () => { if (startTime !== null) start(); });
+  window.addEventListener('noraneko-reveal', start);
+})();
+</script>
+
+<!-- title — identical pipeline to poem, left-to-right clip reveal -->
+<script>
+(function () {
+  const PIXEL_SCALE = 1.5;
+  const TEXT        = 'noraneko';
+
+  const canvas = document.getElementById('titleCanvas');
+  const ctx    = canvas.getContext('2d');
+  let revealed = false;
+
+  function setup() {
+    canvas.width  = Math.ceil(window.innerWidth  / PIXEL_SCALE);
+    canvas.height = Math.ceil(window.innerHeight / PIXEL_SCALE);
+  }
+
+  function applyDefaults(fs) {
+    ctx.font         = `400 ${fs}px "Estonia", serif`;
+    ctx.textAlign    = 'center';
+    ctx.lineWidth    = 0.4;
+    ctx.letterSpacing = `${Math.round(fs * 0.13)}px`;
+  }
+
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    setup();
+
+    document.fonts.load('400 48px "Estonia"').then(draw).catch(draw);
+    setTimeout(draw, 800);
+  }
+
+  function draw() {
+    const lw = canvas.width;
+    const lh = canvas.height;
+    const fs = Math.round(72 / PIXEL_SCALE);
+    applyDefaults(fs);
+
+    const totalW   = ctx.measureText(TEXT).width;
+    const textLeft = lw / 2 - totalW / 2;
+    const y        = Math.round(window.innerHeight * 0.74 / PIXEL_SCALE);
+    const treeBase = Math.round(window.innerHeight * 0.695 / PIXEL_SCALE);
+    const clipTop  = Math.max(y - fs * 1.1, treeBase);
+    const clipH    = y + fs * 0.25 - clipTop;
+
+    ctx.clearRect(0, 0, lw, lh);
+    applyDefaults(fs);
+
+    [[-0.3, 0.3, 0.18], [0.2, 0, 0.38], [0, 0, 0.92]].forEach(function (pass) {
+      const dx = pass[0], dy = pass[1], alpha = pass[2];
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(textLeft + dx - 1, clipTop + dy, totalW + 4, clipH);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+      ctx.strokeText(TEXT, lw / 2 + dx, y + dy);
+      ctx.restore();
+    });
+  }
+
+  /* draw immediately — title is part of the scene from the start */
+  setup();
+  document.fonts.load('400 48px "Estonia"').then(draw).catch(draw);
+  setTimeout(draw, 800);
+
+  window.addEventListener('resize', function () { setup(); draw(); });
+})();
+</script>
+
+<!-- 野良猫 kanji — loading screen + persists after reveal -->
+<script>
+(function () {
+  var PIXEL_SCALE = 1.5;
+  var FS          = 38;
+  var CHARS       = ['秘', '宝', '衣', '蔵', '', '野', '良', '猫'];
+  var CHAR_TIME   = 0.275;  // seconds per character
+  var HOLD        = 0;     // no pause after last char
+
+  var canvas   = document.getElementById('kanjiCanvas');
+  var ctx      = canvas.getContext('2d');
+  var finished = false;
+
+  function setup() {
+    canvas.width  = Math.ceil(window.innerWidth  / PIXEL_SCALE);
+    canvas.height = Math.ceil(window.innerHeight / PIXEL_SCALE);
+  }
+
+  function applyDefaults() {
+    ctx.font      = '400 ' + FS + 'px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 0.4;
+  }
+
+  function drawKanji(char, x, y, progress) {
+    var bx = x - FS * 0.65;
+    var bw = FS * 1.3;
+    var bh = FS * Math.min(progress, 1);
+
+    ctx.save(); ctx.beginPath(); ctx.rect(bx - 0.3, y + 0.3, bw, bh); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.strokeText(char, x - 0.3, y + FS * 0.88 + 0.3);
+    ctx.restore();
+
+    ctx.save(); ctx.beginPath(); ctx.rect(bx + 0.2, y, bw, bh); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+    ctx.strokeText(char, x + 0.2, y + FS * 0.88);
+    ctx.restore();
+
+    ctx.save(); ctx.beginPath(); ctx.rect(bx, y, bw, bh); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeText(char, x, y + FS * 0.88);
+    ctx.restore();
+  }
+
+  function drawFinal() {
+    var lw     = canvas.width;
+    var lh     = canvas.height;
+    var x      = Math.round(window.innerWidth * 0.10 / PIXEL_SCALE) + FS * 0.5;
+    var startY = lh - CHARS.length * FS - Math.round(lh * 0.16);
+    ctx.clearRect(0, 0, lw, lh);
+    applyDefaults();
+    CHARS.forEach(function (char, i) {
+      drawKanji(char, x, startY + i * FS, 1);
+    });
+  }
+
+  function reveal() {
+    /* kill opacity transitions so elements pop visible instantly behind the cover */
+    document.querySelectorAll(
+      '.noraneko-nav, .audio-toggle, .enter-cta, #roseImg,' +
+      '#poemCanvasStatic, #poemCanvasActive, .nora-backdrop'
+    ).forEach(function (el) { el.style.transition = 'none'; });
+
+    document.body.classList.remove('loading');
+
+    /* main cover slides beneath tree+logo (z-index 50000, below canvas 99999, above ui 9999) */
+    var COVER_DUR = 4680;
+    var cov = document.createElement('div');
+    cov.style.cssText = 'position:fixed;top:0;left:0;right:0;height:100vh;background:#000;z-index:50000;pointer-events:none;';
+    document.body.appendChild(cov);
+
+    var covStyle = document.createElement('style');
+    covStyle.textContent = '@keyframes nora-broken-cover{' +
+      '0%{transform:translateY(0%);animation-timing-function:steps(1,end)}' +
+      '2%{transform:translateY(2.5%);animation-timing-function:steps(1,end)}' +
+      '4%{transform:translateY(5%);animation-timing-function:steps(1,end)}' +
+      '6%{transform:translateY(8%);animation-timing-function:steps(1,end)}' +
+      '8%{transform:translateY(11%);animation-timing-function:steps(1,end)}' +
+      '10%{transform:translateY(14%);animation-timing-function:steps(1,end)}' +
+      '12%{transform:translateY(16%);animation-timing-function:steps(1,end)}' +
+      '14%{transform:translateY(19%);animation-timing-function:steps(1,end)}' +
+      '16%{transform:translateY(22%);animation-timing-function:steps(1,end)}' +
+      '18%{transform:translateY(25%);animation-timing-function:steps(1,end)}' +
+      '20%{transform:translateY(28%);animation-timing-function:steps(1,end)}' +
+      '22%{transform:translateY(31%);animation-timing-function:steps(1,end)}' +
+      '24%{transform:translateY(33.5%);animation-timing-function:steps(1,end)}' +
+      '26%{transform:translateY(36%);animation-timing-function:steps(1,end)}' +
+      '28%{transform:translateY(39%);animation-timing-function:steps(1,end)}' +
+      '30%{transform:translateY(42%);animation-timing-function:steps(1,end)}' +
+      '32%{transform:translateY(44.5%);animation-timing-function:steps(1,end)}' +
+      '34%{transform:translateY(47%);animation-timing-function:steps(1,end)}' +
+      '36%{transform:translateY(50%);animation-timing-function:steps(1,end)}' +
+      '38%{transform:translateY(52.5%);animation-timing-function:steps(1,end)}' +
+      '40%{transform:translateY(55%);animation-timing-function:steps(1,end)}' +
+      '42%{transform:translateY(57.5%);animation-timing-function:steps(1,end)}' +
+      '44%{transform:translateY(60%);animation-timing-function:steps(1,end)}' +
+      '46%{transform:translateY(62.5%);animation-timing-function:steps(1,end)}' +
+      '48%{transform:translateY(65%);animation-timing-function:steps(1,end)}' +
+      '50%{transform:translateY(67.5%);animation-timing-function:steps(1,end)}' +
+      '52%{transform:translateY(70%);animation-timing-function:steps(1,end)}' +
+      '54%{transform:translateY(72.5%);animation-timing-function:steps(1,end)}' +
+      '56%{transform:translateY(75%);animation-timing-function:steps(1,end)}' +
+      '58%{transform:translateY(77%);animation-timing-function:steps(1,end)}' +
+      '60%{transform:translateY(79%);animation-timing-function:steps(1,end)}' +
+      '62%{transform:translateY(81%);animation-timing-function:steps(1,end)}' +
+      '65%{transform:translateY(84%);animation-timing-function:steps(1,end)}' +
+      '68%{transform:translateY(86.5%);animation-timing-function:steps(1,end)}' +
+      '71%{transform:translateY(88.5%);animation-timing-function:steps(1,end)}' +
+      '74%{transform:translateY(90.5%);animation-timing-function:steps(1,end)}' +
+      '77%{transform:translateY(92%);animation-timing-function:steps(1,end)}' +
+      '80%{transform:translateY(93.5%);animation-timing-function:steps(1,end)}' +
+      '83%{transform:translateY(95%);animation-timing-function:steps(1,end)}' +
+      '86%{transform:translateY(96.5%);animation-timing-function:steps(1,end)}' +
+      '89%{transform:translateY(97.5%);animation-timing-function:steps(1,end)}' +
+      '92%{transform:translateY(98.5%);animation-timing-function:steps(1,end)}' +
+      '95%{transform:translateY(99.5%);animation-timing-function:steps(1,end)}' +
+      '98%{transform:translateY(99.8%);animation-timing-function:steps(1,end)}' +
+      '100%{transform:translateY(100%)}}';
+    document.head.appendChild(covStyle);
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        cov.style.animation = 'nora-broken-cover ' + COVER_DUR + 'ms linear forwards';
+        setTimeout(function () { cov.remove(); covStyle.remove(); window.__noraCursorReady = true; }, COVER_DUR + 100);
+      });
+    });
+
+    /* start poem + cursor immediately so they're mid-draw when revealed */
+    window.dispatchEvent(new Event('noraneko-reveal'));
+  }
+
+  /* expose for the kanji-cover coordination flag */
+  window.__noraReveal = reveal;
+
+  setup();
+
+  document.fonts.ready.then(function () {
+    var lw      = canvas.width;
+    var lh      = canvas.height;
+    var x       = Math.round(window.innerWidth * 0.10 / PIXEL_SCALE) + FS * 0.5;
+    var startY  = lh - CHARS.length * FS - Math.round(lh * 0.16);
+    var DONE_AT = CHARS.length * CHAR_TIME;
+    var t0      = null;
+
+    function render(ts) {
+      if (!t0) t0 = ts;
+      var elapsed = (ts - t0) / 1000;
+
+      ctx.clearRect(0, 0, lw, lh);
+      applyDefaults();
+
+      CHARS.forEach(function (char, i) {
+        var progress = (elapsed - i * CHAR_TIME) / CHAR_TIME;
+        if (progress <= 0) return;
+        drawKanji(char, x, startY + i * FS, progress);
+      });
+
+      if (elapsed < DONE_AT) {
+        requestAnimationFrame(render);
+      } else {
+        // kanji done — wait for the kanji cover to also finish before revealing
+        finished = true;
+        drawFinal();
+        window.__noraKanjiDone = true;
+        window.__noraTryReveal();
+      }
+    }
+
+    requestAnimationFrame(render);
+  });
+
+  /* reverse exit animation — bottom to top, last char first */
+  window.noraneko_exit = function (callback) {
+    var lw      = canvas.width;
+    var lh      = canvas.height;
+    var x       = Math.round(window.innerWidth * 0.10 / PIXEL_SCALE) + FS * 0.5;
+    var startY  = lh - CHARS.length * FS - Math.round(lh * 0.16);
+    var DONE_AT = CHARS.length * CHAR_TIME;
+    var t0      = null;
+
+    function drawKanjiReverse(char, cx, y, progress) {
+      /* progress 0→1: clip height shrinks from FS→0, anchored at top */
+      var bx        = cx - FS * 0.65;
+      var bw        = FS * 1.3;
+      var remaining = FS * Math.max(1 - progress, 0);
+
+      ctx.save(); ctx.beginPath(); ctx.rect(bx - 0.3, y + 0.3, bw, remaining); ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.strokeText(char, cx - 0.3, y + FS * 0.88 + 0.3);
+      ctx.restore();
+
+      ctx.save(); ctx.beginPath(); ctx.rect(bx + 0.2, y, bw, remaining); ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+      ctx.strokeText(char, cx + 0.2, y + FS * 0.88);
+      ctx.restore();
+
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, y, bw, remaining); ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeText(char, cx, y + FS * 0.88);
+      ctx.restore();
+    }
+
+    function renderExit(ts) {
+      if (!t0) t0 = ts;
+      var elapsed = (ts - t0) / 1000;
+
+      ctx.clearRect(0, 0, lw, lh);
+      applyDefaults();
+
+      CHARS.forEach(function (char, i) {
+        /* reverse order: 猫 first, 野 last */
+        var ri       = CHARS.length - 1 - i;
+        var progress = (elapsed - ri * CHAR_TIME) / CHAR_TIME;
+        if (progress <= 0) {
+          drawKanji(char, x, startY + i * FS, 1); /* still fully visible */
+        } else if (progress < 1) {
+          drawKanjiReverse(char, x, startY + i * FS, progress);
+        }
+        /* progress >= 1 → fully gone, draw nothing */
+      });
+
+      if (elapsed < DONE_AT) {
+        requestAnimationFrame(renderExit);
+      } else {
+        ctx.clearRect(0, 0, lw, lh);
+        if (callback) callback();
+      }
+    }
+
+    requestAnimationFrame(renderExit);
+  };
+
+  window.addEventListener('resize', function () {
+    setup();
+    if (finished) drawFinal();
+  });
+})();
+</script>
+
+<!-- rose silhouette cursor -->
+<script>
+(function () {
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = '{{ "herbarium7.png" | asset_url }}';
+
+  img.onload = function () {
+    /* build white silhouette at same display size as the rose (185px wide) */
+    var W  = 185;
+    var H  = Math.round(img.naturalHeight / img.naturalWidth * W);
+    var oc = document.createElement('canvas');
+    oc.width = W; oc.height = H;
+    var octx = oc.getContext('2d');
+    octx.drawImage(img, 0, 0, W, H);
+    octx.globalCompositeOperation = 'source-in';
+    octx.fillStyle = '#fff';
+    octx.fillRect(0, 0, W, H);
+
+    /* cursor canvas — sits above everything */
+    var c = document.createElement('canvas');
+    c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1200000;';
+    document.body.appendChild(c);
+    var ctx = c.getContext('2d');
+
+    function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    /* raw mouse — always up to date for logic; display position snaps at ~10 fps */
+    var mx = window.innerWidth * 0.5, my = window.innerHeight * 0.5;
+    var dx = mx, dy = my, lastCursorTick = 0;
+    document.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; });
+
+    /* hide while dragging */
+    var dragging = false;
+    var roseWrap = document.getElementById('roseWrap');
+    if (roseWrap) {
+      roseWrap.addEventListener('mousedown', function () { dragging = true; });
+      document.addEventListener('mouseup',   function () { dragging = false; });
+    }
+
+    function draw(ts) {
+      if (ts - lastCursorTick >= 167) { /* ~6 fps */
+        dx = mx; dy = my;
+        lastCursorTick = ts;
+      }
+      ctx.clearRect(0, 0, c.width, c.height);
+      /* only visible after the load-down cover finishes, hidden while dragging */
+      if (window.__noraCursorReady && !dragging) {
+        ctx.globalAlpha = 0.38;
+        ctx.drawImage(oc, dx - W * 0.5, dy - H * 0.5);
+      }
+      requestAnimationFrame(draw);
+    }
+    draw(0);
+  };
+})();
+</script>
+
+<!-- flash sync: single JS timer drives box + arrow + rose in perfect unison -->
+<script>
+(function () {
+  var on = false;
+  function tick() {
+    on = !on;
+    if (on) document.body.classList.add('flash-on');
+    else    document.body.classList.remove('flash-on');
+  }
+  // fire immediately so first flash-on happens at t=0, then every 700ms
+  tick();
+  setInterval(tick, 700);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Noraneko Home",
+  "tag": "div",
+  "class": "noraneko-home-section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Noraneko Home"
+    }
+  ]
+}
+{% endschema %}
